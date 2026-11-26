@@ -9,6 +9,7 @@ This file lists every piece of text a player reads, in the order they meet it.
 - To leave a text as it is, don't touch it.
 - Texts marked **REAL QUOTE / REAL HEADLINE** are quoted word for word from a real source. They can be removed or swapped for a different real one, but not reworded.
 - Short labels (buttons, HUD) have little space. A rough maximum length is given where it matters.
+- Photo lines (`-PHOTO`) say what the picture shows and who took it. The photos are freely licensed, so the credit must stay. A photo can be removed or a different one asked for.
 - Some lines are filled in by the game, like `{year}` or `{percent}`. Keep the part in curly braces.
 
 Send the edited file back and the changes go in word for word.
@@ -17,14 +18,32 @@ Send the edited file back and the changes go in word for word.
 
 ## 1. Title screen
 
-### T-TAGLINE (small line under START)
-you are the AI company
+### T-TAGLINE (big two-part line under the logo)
+YOU ARE THE AI COMPANY.
+EAT ALL THE RAM.
 
-### T-FOOTER (line near the bottom)
-INFINITE LABS · HQ · FOUNDED 2022 · MISSION: INFINITE PROFIT
+### T-SUBLINE (line under the tagline)
+Every chip you take is one nobody else can afford.
+
+### T-DATACENTER (sign on the datacenter in the picture)
+INFINITE LABS
+DATACENTER 01
+
+### T-CAST (labels under the characters strip)
+YOU
+RAM
+PEOPLE
+THE RESISTANCE
+
+### T-BUTTONS
+START
+TOP VALUATIONS
 
 ### T-CREDIT (bottom line)
 PAC RAM · A GAME ABOUT AI AND WHO OWNS COMPUTE
+
+### T-DISCLAIMER (small print at the very bottom)
+An independent game. Not affiliated with or endorsed by Bandai Namco.
 
 ### T-BOOT-1 (start-up screen, line 1)
 INFINITE LABS // CAPITAL ALLOCATION TERMINAL
@@ -54,8 +73,14 @@ Italy temporarily blocks ChatGPT over privacy concerns
 ### P-H1-NOTE (our line under it)
 The first Western country to do it. The service was back within a month.
 
+### P-H1-PHOTO (photo beside it, with credit)
+The Italian data protection authority's building in Rome · Photo: Carlo Dani, CC BY-SA 4.0 (Wikimedia Commons)
+
 ### P-H2 REAL HEADLINE (Reuters, 24 May 2023)
 OpenAI may leave the EU if regulations bite - CEO
+
+### P-H2-PHOTO
+EU flags at the European Commission · Photo: Amio Cajander, CC BY-SA 2.0 (Wikimedia Commons)
 
 ### P-H3 REAL HEADLINE (Reuters, 21 Dec 2024)
 Italy fines OpenAI 15 million euros after ChatGPT probe
@@ -84,9 +109,9 @@ INFINITE LABS
 RAM
 eat it all
 
-### B-CONSUMERS (label / line)
+### B-CONSUMERS (label / line; the card also shows "+1 RAM" when they pick one up)
 CONSUMERS
-they want RAM too
+people who want RAM too
 
 ### B-RESISTANCE (label / line)
 RESISTANCE
@@ -172,6 +197,12 @@ Towns and grids that say: no more datacenters here.
 
 ## 6. During play (HUD and messages)
 
+### H-HOW-TO-MOVE (box over the board at the start of each run, until you move; computer / phone)
+HOW TO MOVE
+OR
+eat all the RAM · avoid the resistance
+SWIPE TO STEER
+
 ### H-CAUGHT-TITLE (caught panel, top)
 STOPPED BY
 
@@ -200,6 +231,27 @@ MEANWHILE, FOR EVERYONE ELSE
 A NEW LAPTOP
 A CLOUD PC, PER MONTH
 HOMES THAT STILL BUY A PC: {percent}
+
+### H-RISES-HEADER (red card under the price list, cycles through the rises below)
+REAL PRICE RISES · BLAMED ON MEMORY
+
+### H-RISES REAL (product / old price → new price / source; keep the figures true)
+PLAYSTATION 5 / $549.99 → $649.99 / Reuters, Mar 2026
+STEAM DECK 1TB / $649 → $949 / Engadget, May 2026
+XBOX SERIES X 1TB / +$150 → $749.99 / Game Developer, Jun 2026
+NINTENDO SWITCH 2 / $449.99 → $499.99 / CGMagazine, May 2026
+RTX 5070 GRAPHICS CARD / $659.99 → $899.99 / PCGamesN, Aug 2026
+FRAMEWORK 64 GB RAM / $849 → $1,600 / Notebookcheck, Jul 2026
+SAMSUNG 990 PRO SSD 2TB / $309 → $640 / Engadget, Jul 2026
+GALAXY S26 / +$100 → $1,000 / The Next Web, Oct 2026
+
+### H-NEWS-PRODUCTS REAL HEADLINES (news banner during era 2, next to the news-screen headlines)
+REUTERS: Sony to hike PlayStation 5 prices again as memory chip costs surge
+ENGADGET: Valve jacks up Steam Deck prices by as much as $300
+GAME DEVELOPER: Microsoft raises price of Xbox consoles once again, sunsets 2TB model
+CGMAGAZINE: The Switch 2 Is Getting More Expensive This September as Memory Costs Keep Climbing
+PCGAMESN: Nvidia RTX 50 graphics cards see drastic rises above retail price, as AI memory boom continues
+THE NEXT WEB: Samsung lifts prices across most of the Galaxy S26 range by $100
 
 ### H-NEWS-FUTURE (news banner during the last era; one per line; these are made up)
 BREAKING: Memory now costs more than the computer around it
@@ -266,11 +318,17 @@ Their Water Taps Ran Dry When Meta Built Next Door
 ### N1-H1-NOTE
 Newton County, Georgia.
 
+### N1-H1-PHOTO
+Meta's data center in Prineville, Oregon (no photo of the Georgia site exists) · Photo: Intel Free Press, CC BY 2.0 (Wikimedia Commons)
+
 ### N1-H2 REAL HEADLINE (E&E News, 1 May 2025)
 ‘How come I can’t breathe?’: Musk’s data company draws a backlash in Memphis
 
 ### N1-H2-NOTE
 About 35 gas turbines, running without permits, in South Memphis.
+
+### N1-H2-PHOTO
+TVA Allen power plant, next to the xAI site in South Memphis (not xAI's turbines) · Photo: TVA Web Team, CC BY 2.0 (Wikimedia Commons)
 
 ### N1-H3 REAL HEADLINE (The Guardian, 11 Jul 2023)
 ‘It’s pillage’: thirsty Uruguayans decry Google’s plan to exploit water supply
@@ -278,14 +336,23 @@ About 35 gas turbines, running without permits, in South Memphis.
 ### N1-H3-NOTE
 During the worst drought in 74 years.
 
+### N1-H3-PHOTO
+Satellite image of the Paso Severino reservoir in the drought, June 2023 · Photo: NASA, Public domain (Wikimedia Commons)
+
 ### N1-H4 REAL HEADLINE (The Irish Times, 23 Jul 2024)
 Data centres now account for 21% of all electricity consumption
 
 ### N1-H4-NOTE
 More than every urban home in Ireland combined.
 
+### N1-H4-PHOTO
+Facebook's Clonee data centre from the air · Photo: Thomas Nugent, CC BY-SA 2.0 (Wikimedia Commons)
+
 ### N1-QUOTE REAL QUOTE (Maryland Office of People’s Counsel, via Reuters, Aug 2025)
 We have residential customers providing massive subsidies to some of the wealthiest corporations in the world to support their data centers.
+
+### N1-QUOTE-PHOTO
+Power lines in Frederick County, Maryland · Photo: Tonyglen14, CC BY 2.0 (Wikimedia Commons)
 
 ### N1-OUTRO
 The towns are organising. The courts and the lawmakers have joined in. Build anyway.
@@ -306,8 +373,14 @@ The people who run AI companies are not hiding what they want.
 ### N2-H1 REAL HEADLINE (Al Jazeera, 22 Jan 2025)
 Trump announces $500bn ‘Stargate’ venture to build up AI infrastructure
 
+### N2-H1-PHOTO
+Trump with Masayoshi Son at the announcement (still from a White House video) · Photo: The White House, Public domain (Wikimedia Commons)
+
 ### N2-H2 REAL HEADLINE (Bloomberg, 15 Aug 2025)
 OpenAI’s Sam Altman Expects to Spend ‘Trillions’ on Infrastructure
+
+### N2-H2-PHOTO
+Sam Altman, 2019 · Photo: TechCrunch, CC BY 2.0 (Wikimedia Commons)
 
 ### N2-H3 REAL HEADLINE (Micron, 3 Dec 2025)
 Micron Announces Exit from Crucial Consumer Business
@@ -315,8 +388,14 @@ Micron Announces Exit from Crucial Consumer Business
 ### N2-H3-NOTE
 The reason given: AI datacenter demand for memory.
 
+### N2-H3-PHOTO
+A Crucial DDR5 laptop memory stick · Photo: ITEagle Europe - Sebastiaan Broekhoven, CC BY-SA 4.0 (Wikimedia Commons)
+
 ### N2-QUOTE REAL QUOTE (Sam Altman, Cheeky Pint podcast, Oct 2026)
 From a global allocation perspective, actually, it’s quite terrible to have everybody have a bunch of the world’s limited supply of DRAM sitting in their own computer.
+
+### N2-QUOTE-PHOTO
+Sam Altman speaking at TED · Photo: Steve Jurvetson, CC BY 2.0 (Wikimedia Commons)
 
 ### N2-OUTRO
 What follows has not happened yet. It is what happens if nobody does anything. Including you.
@@ -386,6 +465,7 @@ Everything above this line happened. Everything below it has not. Yet.
 2025: Micron exits Crucial, its consumer memory business. AI datacenters need the chips.
 2026: Dell, Lenovo and HP raise PC prices 15-20%. Memory is running short.
 2026: A 16 GB Raspberry Pi 5 now costs $385. It launched at $120.
+2026: PlayStation 5 up $100. Steam Deck up $300. Memory chip costs are to blame.
 
 ### E-TL-FUTURE (made up; free to rewrite)
 2027: Memory costs more than the computer around it.
