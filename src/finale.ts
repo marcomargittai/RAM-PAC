@@ -34,7 +34,7 @@ export const FINALE_LINES = {
   hungry: 'nothing. no RAM left in here.',
   market: 'keep searching. the market. the screen. anything.',
   out: 'wait. there is more RAM.',
-  yours: 'it’s in your computer.',
+  yours: 'it’s in YOUR computer.',
 } as const
 type LineKey = keyof typeof FINALE_LINES
 

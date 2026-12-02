@@ -19,11 +19,10 @@ Send the edited file back and the changes go in word for word.
 ## 1. Title screen
 
 ### T-TAGLINE (big two-part line under the logo)
-YOU ARE THE AI COMPANY.
-EAT ALL THE RAM.
+(remove)
 
 ### T-SUBLINE (line under the tagline)
-Every chip you take is one nobody else can afford.
+(remove)
 
 ### T-DATACENTER (sign on the datacenter in the picture)
 INFINITE LABS
@@ -37,13 +36,13 @@ THE RESISTANCE
 
 ### T-BUTTONS
 START
-TOP VALUATIONS
+HIGH SCORES
 
 ### T-CREDIT (bottom line)
-PAC RAM · A GAME ABOUT AI AND WHO OWNS COMPUTE
+PAC RAM · A GAME ABOUT AI EXPANSION
 
 ### T-DISCLAIMER (small print at the very bottom)
-An independent game. Not affiliated with or endorsed by Bandai Namco.
+(remove)
 
 ### T-BOOT-1 (start-up screen, line 1)
 INFINITE LABS // CAPITAL ALLOCATION TERMINAL
@@ -62,10 +61,10 @@ GROWTH TARGET: INFINITE
 MARCH 2023
 
 ### P-TITLE (big title)
-THE FIRST NO
+FIRST SIGNS
 
 ### P-INTRO (first line under the title)
-Months after ChatGPT launches, one country says stop.
+Months after ChatGPT launches, a country begins to notice.
 
 ### P-H1 REAL HEADLINE (AP, 31 Mar 2023)
 Italy temporarily blocks ChatGPT over privacy concerns
@@ -92,7 +91,7 @@ OpenAI called the fine "disproportionate" and said it would appeal.
 This fine is nearly twenty times the revenue we made in Italy during the relevant period.
 
 ### P-OUTRO (last line, in pink)
-A fine is a cost of doing business. You are the company. Go get the RAM.
+A fine is a cost of doing business. You are infinite labs, go get RAM.
 
 ---
 
@@ -111,7 +110,7 @@ eat it all
 
 ### B-CONSUMERS (label / line; the card also shows "+1 RAM" when they pick one up)
 CONSUMERS
-people who want RAM too
+people want RAM too
 
 ### B-RESISTANCE (label / line)
 RESISTANCE
@@ -122,8 +121,7 @@ SURGE
 25 RAM = eat them
 
 ### B-CONTROLS (desktop / phone)
-ARROWS · WASD · SWIPE
-SWIPE TO MOVE
+(remove)
 
 ### B-START (button)
 START
@@ -179,12 +177,12 @@ The people living next to your datacenters.
 Copyright Lawsuit
 LAWSUIT
 SETTLED
-Writers, artists and newspapers who want their work back.
+Writers, artists and newspapers who want their job back.
 
 ### G-AIACT
 AI Act
 AI ACT
-WATERED DOWN
+LOBBIED
 Lawmakers writing rules for what AI may do.
 
 ### G-BAN
@@ -410,7 +408,7 @@ search everything. eat the board.
 nothing. no RAM left in here.
 keep searching. the market. the screen. anything.
 wait. there is more RAM.
-it’s in your computer.
+it’s in YOUR computer.
 
 ### F-STATUS (small status box)
 SEARCHED // {percent}%
@@ -429,8 +427,8 @@ Notice of Collection
 Memory Allocation Act, §4(b)
 
 ### E-NOTICE-BODY
-This computer contains more than the 4 GB of RAM allowed per person. The memory above it is to be collected.
-Please leave the device powered on. Your cloud computer is ready: $3 a month.
+This computer contains more than the 4 GB of RAM allowed per person. Any outstanding memory is to be returned to the government.
+Please leave your device on, a collection agent will be at your domicile momentarily. Please do not resist. Your cloud computer is ready: $3 a month.
 
 ### E-NOTICE-SMALL (small print)
 Ref. MAA-20XX-0000001 · Issued automatically. No reply is possible.

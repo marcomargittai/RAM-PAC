@@ -79,7 +79,7 @@ export function drawLeaderboard(ctx: CanvasRenderingContext2D, view: View, board
   const w = W - 100
   panel(ctx, GLOW, x, 24, w, H - 48)
   text(ctx, 'THE RICH LIST', W / 2, 70, narrow ? 20 : 14, GLOW, 'center', 700, 5)
-  logo(ctx, 'TOP VALUATIONS', W / 2, 118, narrow ? 36 : 46, ICE, 'center')
+  logo(ctx, 'HIGH SCORES', W / 2, 118, narrow ? 36 : 46, ICE, 'center')
   label(ctx, `THIS WEEK \u00B7 RESETS IN ${countdown()}`, W / 2, 168, narrow ? 26 : 24, ALERT)
   label(ctx, 'SCORES ON THIS DEVICE', W / 2, 202, narrow ? 24 : 19, 'rgba(150, 214, 255, 0.6)')
 
@@ -254,7 +254,7 @@ export function drawBriefing(ctx: CanvasRenderingContext2D, view: View): Hit[] {
     briefStick(ctx, a.x + a.w / 2, a.y + a.h / 2 + bob, s)
   })
 
-  briefCard(ctx, consumers, CONSUMER, 'CONSUMERS', 'people who want RAM too', big, small, (a) => {
+  briefCard(ctx, consumers, CONSUMER, 'CONSUMERS', 'people want RAM too', big, small, (a) => {
     const cy = a.y + a.h / 2
     // left: you, set apart from them
     const vsW = 150
@@ -388,7 +388,6 @@ export function drawBriefing(ctx: CanvasRenderingContext2D, view: View): Hit[] {
     if (art) drawFacing(ctx, art, pacX, laneY, pacSize * 0.85, 'right', 'right')
   })
 
-  label(ctx, view.touch ? 'SWIPE TO MOVE' : 'ARROWS · WASD · SWIPE', W / 2, portrait ? H - 200 : H - 128, portrait ? 34 : 28, ICE)
   const pulse = 0.6 + 0.4 * Math.sin(t * 5.5)
   ctx.globalAlpha = pulse
   const bw = portrait ? 360 : 300

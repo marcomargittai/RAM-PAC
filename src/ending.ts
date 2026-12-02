@@ -724,8 +724,8 @@ export class Ending {
   // The notice's body. No figures: just that the memory is going.
   private noticeText(): string[] {
     return [
-      'This computer contains more than the 4 GB of RAM allowed per person. The memory above it is to be collected.',
-      'Please leave the device powered on. Your cloud computer is ready: $3 a month.',
+      'This computer contains more than the 4 GB of RAM allowed per person. Any outstanding memory is to be returned to the government.',
+      'Please leave your device on, a collection agent will be at your domicile momentarily. Please do not resist. Your cloud computer is ready: $3 a month.',
     ]
   }
 

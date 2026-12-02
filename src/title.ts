@@ -310,34 +310,6 @@ function datacenter(ctx: CanvasRenderingContext2D, W: number, ex: number, horizo
   for (const [x, y] of sticks) stick(ctx, x, y - 4, portrait ? 1.3 : 1.1)
 }
 
-// Fit a line of text to a width by shrinking the font.
-function fitSize(ctx: CanvasRenderingContext2D, text: string, font: (n: number) => string, size: number, maxW: number, spacing = 0): number {
-  let n = size
-  for (; n > 10; n -= 1) {
-    ctx.font = font(n)
-    ctx.letterSpacing = `${n * spacing}px`
-    if (ctx.measureText(text).width <= maxW) break
-  }
-  ctx.letterSpacing = '0px'
-  return n
-}
-
-// A line of the big tagline, in the logo's chrome with a hot glow.
-function shout(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, maxW: number, ink: string, glow: string): void {
-  const n = fitSize(ctx, text, (k) => `900 ${k}px ${DISPLAY}`, size, maxW, 0.06)
-  ctx.save()
-  ctx.font = `900 ${n}px ${DISPLAY}`
-  ctx.letterSpacing = `${n * 0.06}px`
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  ctx.fillStyle = '#000000'
-  ctx.fillText(text, x + 3, y + 4)
-  ctx.shadowColor = glow
-  ctx.shadowBlur = 18
-  ctx.fillStyle = ink
-  ctx.fillText(text, x, y)
-  ctx.restore()
-}
 
 // Who is who, like the attract screen of an old arcade cabinet.
 function cast(ctx: CanvasRenderingContext2D, W: number, y: number, portrait: boolean, t: number, form: number): void {
@@ -486,17 +458,6 @@ export function drawTitle(ctx: CanvasRenderingContext2D, view: View, form: numbe
   const kx = W / 2 - kw / 2
   const ky = (portrait ? 34 : 0) + Math.sin(t * 1.2) * 3
   if (KEYART.complete && KEYART.naturalWidth) ctx.drawImage(KEYART, kx, ky, kw, kh)
-  if (portrait) {
-    const y0 = 34 + kh + 22
-    shout(ctx, 'YOU ARE THE AI COMPANY.', W / 2, y0, 46, W - 60, ICE, GLOW)
-    shout(ctx, 'EAT ALL THE RAM.', W / 2, y0 + 58, 54, W - 60, '#ff6fa0', ALERT)
-    label(ctx, 'Every chip you take is one', W / 2, y0 + 118, 40, 'rgba(255, 210, 225, 0.95)')
-    label(ctx, 'nobody else can afford.', W / 2, y0 + 154, 40, 'rgba(255, 210, 225, 0.95)')
-  } else {
-    const y0 = kh + 18
-    shout(ctx, 'YOU ARE THE AI COMPANY.  EAT ALL THE RAM.', W / 2, y0, 40, W - 80, ICE, GLOW)
-    label(ctx, 'Every chip you take is one nobody else can afford.', W / 2, y0 + 46, 38, 'rgba(255, 210, 225, 0.95)')
-  }
 
   // the cast, then the way in: one big start button, the board, fullscreen
   if (portrait) {
@@ -508,12 +469,11 @@ export function drawTitle(ctx: CanvasRenderingContext2D, view: View, form: numbe
       face: '#1b4a75', light: '#cfeeff', edge: '#071827', ink: '#ffffff', size: 42, glow: pulse,
     })
     const ly = sy + 118
-    bigButton(ctx, frame, 'board', 'TOP VALUATIONS', W / 2 - bw / 2, ly, bw, 64, {
+    bigButton(ctx, frame, 'board', 'HIGH SCORES', W / 2 - bw / 2, ly, bw, 64, {
       face: '#0a1b2e', light: '#3f6d93', edge: '#03080f', ink: GLOW, size: 24, glow: 0,
     })
     if (!view.full) fullHint(ctx, frame, view, W / 2, ly + 96, 30)
-    label(ctx, 'A GAME ABOUT AI AND WHO OWNS COMPUTE', W / 2, H - 48, 32, ICE)
-    label(ctx, 'An independent game. Not affiliated with or endorsed by Bandai Namco.', W / 2, H - 12, 19, 'rgba(150, 214, 255, 0.6)')
+    label(ctx, 'PAC RAM \u00B7 A GAME ABOUT AI EXPANSION', W / 2, H - 36, 32, ICE)
   } else {
     cast(ctx, W, horizon + 76, false, t, form)
     const sy = horizon + 146
@@ -525,12 +485,11 @@ export function drawTitle(ctx: CanvasRenderingContext2D, view: View, form: numbe
     bigButton(ctx, frame, 'action', '\u25B6 START', x0, sy, bw, 72, {
       face: '#1b4a75', light: '#cfeeff', edge: '#071827', ink: '#ffffff', size: 34, glow: pulse,
     })
-    bigButton(ctx, frame, 'board', 'TOP VALUATIONS', x0 + bw + gx, sy, ow, 72, {
+    bigButton(ctx, frame, 'board', 'HIGH SCORES', x0 + bw + gx, sy, ow, 72, {
       face: '#0a1b2e', light: '#3f6d93', edge: '#03080f', ink: GLOW, size: 20, glow: 0,
     })
     if (!view.full) fullHint(ctx, frame, view, W + ex - 24, 26, 24, 'right')
-    label(ctx, 'PAC RAM \u00B7 A GAME ABOUT AI AND WHO OWNS COMPUTE', W / 2, H - 30, 30, ICE)
-    label(ctx, 'An independent game. Not affiliated with or endorsed by Bandai Namco.', W / 2, H - 5, 16, 'rgba(150, 214, 255, 0.6)')
+    label(ctx, 'PAC RAM \u00B7 A GAME ABOUT AI EXPANSION', W / 2, H - 22, 30, ICE)
   }
   ctx.restore()
   return frame.hits

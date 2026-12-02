@@ -43,8 +43,8 @@ export interface NewsBeat {
 
 export const PROLOGUE: NewsBeat = {
   kicker: 'MARCH 2023',
-  title: 'THE FIRST NO',
-  intro: 'Months after ChatGPT launches, one country says stop.',
+  title: 'FIRST SIGNS',
+  intro: 'Months after ChatGPT launches, a country begins to notice.',
   headlines: [
     {
       outlet: 'AP',
@@ -76,7 +76,7 @@ export const PROLOGUE: NewsBeat = {
     text: 'This fine is nearly twenty times the revenue we made in Italy during the relevant period.',
     url: 'https://abcnews.go.com/Business/wireStory/italys-privacy-watchdog-fines-openai-chatgpts-violations-collecting-116987605',
   },
-  outro: 'A fine is a cost of doing business. You are the company. Go get the RAM.',
+  outro: 'A fine is a cost of doing business. You are infinite labs, go get RAM.',
 }
 
 export const INTERLUDE_1: NewsBeat = {

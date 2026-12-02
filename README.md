@@ -16,13 +16,13 @@ Eat the RAM across a maze while avoiding the ghosts of the resistance:
 | --- | --- | --- |
 | Data Watchdog | FINE | Privacy regulators who block apps and hand out fines |
 | Local Residents | PROTEST | The people living next to your datacenters |
-| Copyright Lawsuit | LAWSUIT | Writers, artists and newspapers who want their work back |
+| Copyright Lawsuit | LAWSUIT | Writers, artists and newspapers who want their job back |
 | AI Act | AI ACT | Lawmakers writing rules for AI |
 | Datacenter Moratorium | BAN | Towns and grids that say no more datacenters |
 
 Consumers (small amber pacs) roam the maze too and take RAM for their own computers. They are slower than you and normally safe from you. During a surge you can eat them, and in the last era they are always fair game: eating one takes the RAM it collected. The HUD shows the tug of war as market share.
 
-The RAM is drawn as little white RAM sticks. Eat 25 to fill the surge bar. For a few seconds the resistance turns blue and you can eat it (a fine gets APPEALED, a protest IGNORED, a lawsuit SETTLED, the AI Act WATERED DOWN, a ban LIFTED); an eaten ghost goes back to its base and comes out again. The surge is shown by a flash and the colours, without a text overlay.
+The RAM is drawn as little white RAM sticks. Eat 25 to fill the surge bar. For a few seconds the resistance turns blue and you can eat it (a fine gets APPEALED, a protest IGNORED, a lawsuit SETTLED, the AI Act LOBBIED, a ban LIFTED); an eaten ghost goes back to its base and comes out again. The surge is shown by a flash and the colours, without a text overlay.
 
 The right-hand panel is a fake stock ticker: Infinite Labs' share price climbs as you take RAM, while a tape and a price list show what that does to everyone else (RAM and laptops get dearer, a cloud PC gets cheaper, fewer homes buy a computer). Your final score is your valuation.
 
