@@ -15,11 +15,11 @@ export interface LawDef {
 }
 
 export const LAWS: LawDef[] = [
-  { name: 'Data Watchdog', tag: 'FINE', color: '#ffe14a', personality: 'chase', beaten: 'APPEALED', about: 'Privacy regulators. They block apps and hand out fines.' },
-  { name: 'Local Residents', tag: 'PROTEST', color: '#38e0a8', personality: 'patrol', beaten: 'IGNORED', about: 'The people living next to your datacenters.' },
-  { name: 'Copyright Lawsuit', tag: 'LAWSUIT', color: '#ff2e45', personality: 'ambush', beaten: 'SETTLED', about: 'Writers, artists and newspapers who want their job back.' },
-  { name: 'AI Act', tag: 'AI ACT', color: '#b48cff', personality: 'flank', beaten: 'LOBBIED', about: 'Lawmakers writing rules for what AI may do.' },
-  { name: 'Datacenter Moratorium', tag: 'BAN', color: '#ff5fd2', personality: 'chase', beaten: 'LIFTED', about: 'Towns and grids that say: no more datacenters here.' },
+  { name: 'Data Watchdog', tag: 'FINE', color: '#35c6f4', personality: 'chase', beaten: 'APPEALED', about: 'Privacy regulators. They block apps and hand out fines.' },
+  { name: 'Local Residents', tag: 'PROTEST', color: '#ff8c1a', personality: 'patrol', beaten: 'IGNORED', about: 'The people living next to your datacenters.' },
+  { name: 'Copyright Lawsuit', tag: 'LAWSUIT', color: '#a678ff', personality: 'ambush', beaten: 'SETTLED', about: 'Writers, artists and newspapers who want their job back.' },
+  { name: 'AI Act', tag: 'AI ACT', color: '#f4f0e6', personality: 'flank', beaten: 'LOBBIED', about: 'Lawmakers writing rules for what AI may do.' },
+  { name: 'Datacenter Moratorium', tag: 'BAN', color: '#ff3b3b', personality: 'chase', beaten: 'LIFTED', about: 'Towns and grids that say: no more datacenters here.' },
 ]
 
 export interface MiniSpawn {

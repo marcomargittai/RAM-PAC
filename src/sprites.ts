@@ -1,4 +1,5 @@
 import type { Dir } from './sim'
+import { LAWS } from './levels'
 
 export type GhostLook = 'body' | 'blue' | 'flash' | 'eyes'
 
@@ -105,28 +106,72 @@ function paint(
   return canvas
 }
 
-function ghostSet(source: CanvasImageSource, tint: string | null): GhostSet {
-  const body = paint(source, tint, 'body')
+// Some of the drawn characters have a black edge that vanishes on the dark
+// maze; give those a one-pixel rim in their own colour.
+function rim(canvas: HTMLCanvasElement, color: string): HTMLCanvasElement {
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return canvas
+  const image = ctx.getImageData(0, 0, 32, 32)
+  const d = image.data
+  const solid = (x: number, y: number) => x >= 0 && y >= 0 && x < 32 && y < 32 && d[(y * 32 + x) * 4 + 3]! > 8
+  const edge: number[] = []
+  let dark = 0
+  for (let y = 0; y < 32; y++) {
+    for (let x = 0; x < 32; x++) {
+      if (!solid(x, y)) continue
+      if (solid(x - 1, y) && solid(x + 1, y) && solid(x, y - 1) && solid(x, y + 1)) continue
+      const i = (y * 32 + x) * 4
+      edge.push(i)
+      if (Math.max(d[i]!, d[i + 1]!, d[i + 2]!) < 60) dark++
+    }
+  }
+  if (dark < edge.length * 0.5) return canvas
+  const [r, g, b] = hex(color)
+  for (const i of edge) {
+    if (Math.max(d[i]!, d[i + 1]!, d[i + 2]!) >= 60) continue
+    d[i] = r
+    d[i + 1] = g
+    d[i + 2] = b
+  }
+  ctx.putImageData(image, 0, 0)
+  return canvas
+}
+
+function ghostSet(source: CanvasImageSource, tint: string | null, color: string): GhostSet {
+  const plain = paint(source, tint, 'body')
+  const body = rim(paint(source, tint, 'body'), color)
   return {
     body,
     blue: paint(body, '#2f7bff', 'body'),
     flash: paint(body, '#f4f0e6', 'body'),
-    eyes: paint(body, null, 'eyes'),
+    // eaten: only the light parts, without the rim
+    eyes: paint(plain, null, 'eyes'),
   }
 }
 
 // One sprite per kind of resistance, in the order of LAWS: FINE, PROTEST, LAWSUIT, AI ACT, BAN.
-const LAW_FILES = ['ghost-ban.png', 'ghost-protest.png', 'ghost-act.png', 'ghost-bill.png', 'ghost-cap.png']
+// Drawn by the group: a judge, a protester, a lawyer, the law itself and a
+// decree on a scroll.
+const LAW_FILES = ['res-judge.png', 'res-protester.png', 'res-lawyer.png', 'res-law.png', 'res-scroll.png']
 // The consumers: a little person walking with a RAM stick, frames stride, pass, stride.
 const MINI_FILES = ['mini-walk1.png', 'mini-walk2.png', 'mini-walk3.png']
 
+// The group's Infinite Labs sprites: the same build in every era, the thicc
+// one with its mouth wide open once nobody stopped it (the last era and after).
+const PAC_FILES: string[][] = [
+  ['infinite-closed.png', 'infinite-half.png', 'infinite-open.png'],
+  ['infinite-closed.png', 'infinite-half.png', 'infinite-open.png'],
+  ['infinite-closed.png', 'infinite-half.png', 'infinite-thicc.png'],
+  ['infinite-closed.png', 'infinite-half.png', 'infinite-thicc.png'],
+]
+
 export function loadSprites(): Promise<void> {
-  const frames = FORMS.flatMap((f) => ['closed', 'half', 'open'].map((m) => loadImage(`${f.file}-${m}.png`)))
+  const frames = PAC_FILES.flat().map(loadImage)
   return Promise.all([...LAW_FILES.map(loadImage), ...frames, ...MINI_FILES.map(loadImage)]).then((images) => {
     const pacs = images.slice(LAW_FILES.length, LAW_FILES.length + frames.length)
     minis.splice(0, minis.length, ...images.slice(LAW_FILES.length + frames.length).map((im) => paint(im!, null, 'body')))
     forms.splice(0, forms.length, ...FORMS.map((_, i) => pacs.slice(i * 3, i * 3 + 3).map((im) => paint(im!, null, 'body'))))
-    laws.splice(0, laws.length, ...images.slice(0, LAW_FILES.length).map((im) => ghostSet(im!, null)))
+    laws.splice(0, laws.length, ...images.slice(0, LAW_FILES.length).map((im, i) => ghostSet(im!, null, LAWS[i]?.color ?? '#ffffff')))
     ready = true
   })
 }
