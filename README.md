@@ -14,15 +14,15 @@ Eat the RAM across a maze while avoiding the ghosts of the resistance:
 
 | Ghost | Tag | Stands for |
 | --- | --- | --- |
-| Data Watchdog | FINE | Privacy regulators who block apps and hand out fines |
-| Local Residents | PROTEST | The people living next to your datacenters |
-| Copyright Lawsuit | LAWSUIT | Writers, artists and newspapers who want their job back |
-| AI Act | AI ACT | Lawmakers writing rules for AI |
-| Datacenter Moratorium | BAN | Towns and grids that say no more datacenters |
+| Data Watchdog (detective) | FBI | Privacy regulators who block apps and hand out fines |
+| Local Residents (protester) | PROTEST | The people living next to your datacenters |
+| Copyright Lawsuit (lawyer) | LAWYER | Writers, artists and newspapers who want their job back |
+| AI Act (scroll) | AI ACT | Lawmakers writing rules for AI |
+| Datacenter Moratorium (judge) | JUSTICE | Towns and grids that say no more datacenters |
 
 Consumers (small amber pacs) roam the maze too and take RAM for their own computers. They are slower than you and normally safe from you. During a surge you can eat them, and in the last era they are always fair game: eating one takes the RAM it collected. The HUD shows the tug of war as market share.
 
-The RAM is drawn as little white RAM sticks. Eat 25 to fill the surge bar. For a few seconds the resistance turns blue and you can eat it (a fine gets APPEALED, a protest IGNORED, a lawsuit SETTLED, the AI Act LOBBIED, a ban LIFTED); an eaten ghost goes back to its base and comes out again. The surge is shown by a flash and the colours, without a text overlay.
+The RAM is drawn as the team's little green RAM sticks. Eat 25 to fill the surge bar. For a few seconds the resistance turns blue and you can eat it (the FBI gets an APPEAL, a protest is IGNORED, the lawyer SETTLES, the AI Act is LOBBIED, justice is LIFTED); an eaten ghost goes back to its base and comes out again. The surge is shown by a flash and the colours, without a text overlay.
 
 The right-hand panel is a fake stock ticker: Infinite Labs' share price climbs as you take RAM, while a tape and a price list show what that does to everyone else (RAM and laptops get dearer, a cloud PC gets cheaper, fewer homes buy a computer). Your final score is your valuation.
 
@@ -91,7 +91,7 @@ No voice (text only), no rogue-AI story or OS takeover, no online leaderboard an
 
 ## Art and sound
 
-Sprites are drawn by scripts in `tools/`: `ghosts.py` (the five resistance ghosts), `minis.py` (consumers), `pacforms.py` (the company's builds), `keyart.py` (title art and `public/og.jpg`). The game now uses the booklet art: the company's builds per era (`public/sprites/era-pac*.png`, Past cyan, Present purple, Future red, and the round red build), laptop consumers (`consumer-*.png`), the RAM stick (`ram-booklet.png`) and the PAC-RAM wordmark (`public/art/logo.png`, `title-booklet.png`). The older drawn sprites are still in the folder. Music and sound effects were made with ElevenLabs and live in `public/audio`.
+Sprites are drawn by scripts in `tools/`: `ghosts.py` (the five resistance ghosts), `minis.py` (consumers), `pacforms.py` (the company's builds), `keyart.py` (title art and `public/og.jpg`). The game uses the team's art from the shared OneDrive and the booklet: Alexandra's ghosts (`final-ghost*.png`, `detective.png`), RAM stick and laptop frames, the company's builds per era (`public/sprites/era-pac*.png`, Past cyan, Present purple, Future red, and the round red build), laptop consumers (`consumer-*.png`), the RAM stick (`ram-booklet.png`) and the PAC-RAM wordmark (`public/art/logo.png`, `title-booklet.png`). The older drawn sprites are still in the folder. Music and sound effects were made with ElevenLabs and live in `public/audio`.
 
 ## Disclaimer
 

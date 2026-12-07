@@ -5,7 +5,7 @@ import { countdown, type Entry } from './leaderboard'
 import { ALERT, FRIGHT, GLOW, ICE, VOID, theme } from './palette'
 import { MONO, brackets, fill, label, panel, tag } from './render'
 import { button, drawBackdrop, hit, logo, text, type Frame, type Hit, type View } from './screen'
-import { drawFacing, drawUpright, lawSprite, miniFrame, pacFrame } from './sprites'
+import { drawFacing, drawUpright, lawSprite, miniFrame, pacFrame, ramSprite } from './sprites'
 import { LEVELS } from './levels'
 import { valuation } from './sim'
 
@@ -124,6 +124,15 @@ const CONSUMER = '#ffc94a'
 
 // A RAM stick drawn like the board's pickups (22x12 pixel art), centred on x, y at scale s.
 function briefStick(ctx: CanvasRenderingContext2D, x: number, y: number, s: number): void {
+  // the team's RAM stick (Alexandra's art), same as the board's pickups
+  const art = ramSprite()
+  if (art) {
+    const smooth = ctx.imageSmoothingEnabled
+    ctx.imageSmoothingEnabled = false
+    ctx.drawImage(art, Math.round(x - 11 * s), Math.round(y - 5.5 * s), Math.round(22 * s), Math.round(11 * s))
+    ctx.imageSmoothingEnabled = smooth
+    return
+  }
   const ox = Math.round(x - 11 * s)
   const oy = Math.round(y - 6 * s)
   const px = (color: string, a: number, b: number, w: number, h: number) => {
@@ -241,7 +250,7 @@ export function drawBriefing(ctx: CanvasRenderingContext2D, view: View): Hit[] {
     if (art) drawFacing(ctx, art, px, cy, pacSize, 'right', 'right')
   })
 
-  briefCard(ctx, ram, '#ffb38a', 'RAM', 'eat it all', big, small, (a) => {
+  briefCard(ctx, ram, '#7fd18b', 'RAM', 'eat it all', big, small, (a) => {
     const bob = Math.sin(t * 3) * 5
     const s = Math.min(5, (a.w - 30) / 26)
     ctx.save()

@@ -8,7 +8,7 @@ import { ALERT, GLOW, ICE } from './palette'
 import { DISPLAY, MONO, fill, label } from './render'
 import { frameFor } from './scenes'
 import { hit, type Frame, type Hit, type HitId, type View } from './screen'
-import { drawFacing, drawUpright, lawSprite, miniFrame, pacFrameOf } from './sprites'
+import { drawFacing, drawUpright, lawSprite, miniFrame, pacFrameOf, ramSprite } from './sprites'
 
 function art(name: string): HTMLImageElement {
   const im = new Image()
@@ -91,6 +91,15 @@ function racks(ctx: CanvasRenderingContext2D, from: number, to: number, horizon:
 
 // The RAM stick from the board (22x12 pixel art), centred on x, y at scale s.
 function stick(ctx: CanvasRenderingContext2D, x: number, y: number, s: number): void {
+  // the team's RAM stick (Alexandra's art), same as the board's pickups
+  const art = ramSprite()
+  if (art) {
+    const smooth = ctx.imageSmoothingEnabled
+    ctx.imageSmoothingEnabled = false
+    ctx.drawImage(art, Math.round(x - 11 * s), Math.round(y - 5.5 * s), Math.round(22 * s), Math.round(11 * s))
+    ctx.imageSmoothingEnabled = smooth
+    return
+  }
   const ox = Math.round(x - 11 * s)
   const oy = Math.round(y - 6 * s)
   const px = (color: string, a: number, b: number, w: number, h: number) => {
@@ -316,7 +325,8 @@ function cast(ctx: CanvasRenderingContext2D, W: number, y: number, portrait: boo
   const size = portrait ? 60 : 50
   const lsz = portrait ? 32 : 28
   const gap = portrait ? 122 : 128
-  const ghosts = [0, 1, 2]
+  // Alexandra's three: lawyer, justice and the FBI
+  const ghosts = [2, 4, 0]
   const n = 3 + ghosts.length
   const x0 = W / 2 - ((n - 1) * gap) / 2 - (portrait ? 0 : 24)
   const bob = (k: number) => Math.round(Math.sin(t * 3 + k) * 2)
@@ -327,15 +337,15 @@ function cast(ctx: CanvasRenderingContext2D, W: number, y: number, portrait: boo
   stick(ctx, at(1), y + bob(1), portrait ? 2.2 : 1.9)
   const mini = miniFrame(t * 4)
   if (mini) drawUpright(ctx, mini, at(2), y + bob(2), size)
-  for (const g of ghosts) {
+  ghosts.forEach((g, i) => {
     const sp = lawSprite(g, 'body')
-    if (sp) drawUpright(ctx, sp, at(3 + g), y + bob(3 + g), size, 'left')
-  }
+    if (sp) drawUpright(ctx, sp, at(3 + i), y + bob(3 + i), size, 'left')
+  })
   const ly = y + size / 2 + lsz * 0.75
   label(ctx, 'YOU', at(0), ly, lsz, ICE)
-  label(ctx, 'RAM', at(1), ly, lsz, '#ffb38a')
+  label(ctx, 'RAM', at(1), ly, lsz, '#7fd18b')
   label(ctx, 'PEOPLE', at(2), ly, lsz, '#ffc94a')
-  for (const g of ghosts) label(ctx, LAWS[g]!.tag, at(3 + g), ly, lsz, LAWS[g]!.color)
+  ghosts.forEach((g, i) => label(ctx, LAWS[g]!.tag, at(3 + i), ly, lsz, LAWS[g]!.color))
   // a divider between your side and the resistance, with its name over it
   const mid = (at(2) + at(3)) / 2
   fill(ctx, 'rgba(150, 214, 255, 0.25)', mid - 1, y - size / 2, 2, size + lsz * 1.4)

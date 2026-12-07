@@ -157,11 +157,10 @@ function ghostSet(source: CanvasImageSource, tint: string | null, color: string)
   }
 }
 
-// One sprite per kind of resistance, in the order of LAWS: FINE, PROTEST, LAWSUIT, AI ACT, BAN.
-// Alexandra's final ghosts (team OneDrive, Art): a judge hands out the fines, a
-// protester, a lawyer for the lawsuits, the AI Act on a scroll and the scales
-// that ban datacenters.
-const LAW_FILES = ['final-ghost3.png', 'final-ghost2.png', 'final-ghost1.png', 'final-ghost4.png', 'final-ghost5.png']
+// One sprite per kind of resistance, in the order of LAWS: FBI, PROTEST, LAWYER, AI ACT, JUSTICE.
+// Alexandra's ghosts (team OneDrive, Art), named as she asked: the FBI
+// detective, a protester, a lawyer, the AI Act on a scroll and the judge (JUSTICE).
+const LAW_FILES = ['detective.png', 'final-ghost2.png', 'final-ghost1.png', 'final-ghost4.png', 'final-ghost3.png']
 // The consumers, from the booklet: a laptop whose lid goes open, half, shut, half (Alexandra's 4 fps loop).
 const MINI_FILES = ['consumer-open.png', 'consumer-half.png', 'consumer-closed.png']
 
