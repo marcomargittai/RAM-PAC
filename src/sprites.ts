@@ -158,9 +158,10 @@ function ghostSet(source: CanvasImageSource, tint: string | null, color: string)
 }
 
 // One sprite per kind of resistance, in the order of LAWS: FINE, PROTEST, LAWSUIT, AI ACT, BAN.
-// From the booklet: the data watchdog as a detective, a protester, a lawyer,
-// the scales of the law for the AI Act and a judge who bans datacenters.
-const LAW_FILES = ['res-detective.png', 'res-protester.png', 'res-lawyer.png', 'res-scales.png', 'res-judge.png']
+// Alexandra's final ghosts (team OneDrive, Art): a judge hands out the fines, a
+// protester, a lawyer for the lawsuits, the AI Act on a scroll and the scales
+// that ban datacenters.
+const LAW_FILES = ['final-ghost3.png', 'final-ghost2.png', 'final-ghost1.png', 'final-ghost4.png', 'final-ghost5.png']
 // The consumers, from the booklet: a laptop whose lid goes open, half, shut, half (Alexandra's 4 fps loop).
 const MINI_FILES = ['consumer-open.png', 'consumer-half.png', 'consumer-closed.png']
 
