@@ -1,7 +1,7 @@
 import { LEVELS } from './levels'
 import { CAUGHT_HOLD, CLEAR_HOLD, SEAL_HOLD, minisEdibleNow, visual, type Dir, type Game, type Ghost } from './sim'
 import { ALERT, FRIGHT, GLOW, ICE, VOID, eraOf, theme, type Theme } from './palette'
-import { drawFacing, drawUpright, lawSprite, miniFrame, pacFrame, type GhostLook } from './sprites'
+import { drawFacing, drawUpright, lawSprite, miniFrame, pacFrame, ramSprite, type GhostLook } from './sprites'
 
 const TILE = 40
 export const MONO = '"VT323", "Share Tech Mono", ui-monospace, monospace'
@@ -411,7 +411,7 @@ function ramStick(): HTMLCanvasElement {
 }
 
 function drawPellets(ctx: CanvasRenderingContext2D, game: Game, tile: number, th: Theme): void {
-  const art = ramStick()
+  const art = ramSprite() ?? ramStick()
   ctx.imageSmoothingEnabled = false
   for (const dot of game.dots) {
     const x = dot.x * tile + tile / 2
@@ -421,7 +421,7 @@ function drawPellets(ctx: CanvasRenderingContext2D, game: Game, tile: number, th
     ctx.fillStyle = '#ff9a66'
     ctx.fillRect(x - 13, y - 8, 26, 16)
     ctx.globalAlpha = twinkle
-    ctx.drawImage(art, Math.round(x - 11), Math.round(y - 6))
+    ctx.drawImage(art, Math.round(x - 11), Math.round(y - 6), 22, 12)
     ctx.globalAlpha = 1
     const callout =
       game.mode === 'play' && game.intro > 0 && game.callouts.some((chip) => chip.x === dot.x && chip.y === dot.y)

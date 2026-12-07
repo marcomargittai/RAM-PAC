@@ -15,6 +15,7 @@ import { setPacForm } from './sprites'
 import { Upgrade } from './upgrade'
 import { drawTitle } from './title'
 import './style.css'
+import { allowMenuSetup } from './gamepad'
 
 type Stage =
   | { kind: 'game' }
@@ -59,6 +60,53 @@ let pauseEdge = false
 let card: Card | null = null
 let cardSig = ''
 let hits: Hit[] = []
+// Arcade stick navigation: on any screen with buttons the stick moves a
+// highlight between them and SELECT presses the highlighted one.
+let padFocus = false
+const NOT_NAVIGABLE = new Set<HitId>(['up', 'down', 'left', 'right', 'credit', 'home', 'mute', 'full', 'pause', 'name'])
+
+function navItems(): Hit[] {
+  const seen = new Set<HitId>()
+  return hits
+    .filter((h) => !NOT_NAVIGABLE.has(h.id) && !seen.has(h.id) && seen.add(h.id))
+    .sort((a, b) => (Math.abs(a.y - b.y) > 8 ? a.y - b.y : a.x - b.x))
+}
+
+// Screens where the stick picks buttons instead of steering.
+function navigating(): boolean {
+  if (stage.kind === 'game') return booted && (game.mode === 'title' || game.mode === 'pause' || game.mode === 'lose' || game.mode === 'win')
+  return stage.kind === 'board' || stage.kind === 'briefing' || stage.kind === 'ending' || stage.kind === 'entry'
+}
+
+function navigate(key: string): boolean {
+  if (!navigating()) return false
+  const step = key === 'ArrowDown' || key === 'ArrowRight' ? 1 : key === 'ArrowUp' || key === 'ArrowLeft' ? -1 : 0
+  if (!step) return false
+  const items = navItems()
+  if (!items.length) return false
+  const at = padFocus && hover ? items.findIndex((h) => h.id === hover) : -1
+  const next = at < 0 ? (step > 0 ? 0 : items.length - 1) : (at + step + items.length) % items.length
+  hover = items[next]!.id
+  padFocus = true
+  audio.play('click', 0.35)
+  return true
+}
+
+if (import.meta.env.DEV) (window as unknown as { __nav: unknown }).__nav = () => ({ hover, padFocus, navigating: navigating(), items: navItems().map((h) => h.id) })
+
+// SELECT on a highlighted button presses it; returns false when nothing is highlighted.
+function pressFocused(): boolean {
+  if (!padFocus || !hover || !navigating()) return false
+  if (!navItems().some((h) => h.id === hover)) {
+    padFocus = false
+    return false
+  }
+  const id = hover
+  padFocus = false
+  hover = null
+  press(id)
+  return true
+}
 let hover: HitId | null = null
 let pressed: { id: HitId; pointer: number } | null = null
 let loadedAt = performance.now()
@@ -448,6 +496,32 @@ function showToast(text: string, seconds = 4): void {
   toast = { text, until: performance.now() + seconds * 1000 }
 }
 
+// The button the arcade stick is on: a pulsing pink frame with a pointer, big
+// enough to read from across the room.
+function drawPadFocus(): void {
+  if (!padFocus || !hover || !navigating()) return
+  const h = hits.find((hit) => hit.id === hover)
+  if (!h) return
+  const pulse = 0.55 + 0.45 * Math.sin(performance.now() / 160)
+  ctx.save()
+  ctx.strokeStyle = '#ff3fd2'
+  ctx.shadowColor = '#ff3fd2'
+  ctx.shadowBlur = 10 + 10 * pulse
+  ctx.lineWidth = 4
+  ctx.globalAlpha = 0.6 + 0.4 * pulse
+  ctx.strokeRect(h.x - 6, h.y - 6, h.w + 12, h.h + 12)
+  const cy = h.y + h.h / 2
+  const px = h.x - 14 - 6 * pulse
+  ctx.fillStyle = '#ff3fd2'
+  ctx.beginPath()
+  ctx.moveTo(px, cy)
+  ctx.lineTo(px - 14, cy - 10)
+  ctx.lineTo(px - 14, cy + 10)
+  ctx.closePath()
+  ctx.fill()
+  ctx.restore()
+}
+
 function drawToast(view: View): void {
   if (!toast) return
   const left = (toast.until - performance.now()) / 1000
@@ -512,7 +586,9 @@ function goFullscreen(): void {
 
 window.addEventListener('keydown', (event) => {
   if (stage.kind === 'ending') {
-    if (stage.ending.key(event.key)) event.preventDefault()
+    if (navigate(event.key)) event.preventDefault()
+    else if ((event.key === 'Enter' || event.key === ' ') && !event.repeat && pressFocused()) event.preventDefault()
+    else if (stage.ending.key(event.key)) event.preventDefault()
     else if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
       if (!event.repeat) stage.ending.advance()
@@ -521,13 +597,28 @@ window.addEventListener('keydown', (event) => {
     return
   }
   if (stage.kind === 'entry') {
-    if (event.key === 'Enter') {
+    if (navigate(event.key)) {
+      event.preventDefault()
+    } else if (event.key === 'Enter' && pressFocused()) {
+      event.preventDefault()
+    } else if (event.key === 'Escape') {
+      event.preventDefault()
+      saveEntry(true)
+    } else if (event.key === 'Enter') {
       event.preventDefault()
       saveEntry(false)
     } else if (event.key.length === 1 && document.activeElement !== nameInput) {
       event.preventDefault()
       typeIntoName(event.key)
     }
+    return
+  }
+  if (navigate(event.key)) {
+    event.preventDefault()
+    return
+  }
+  if ((event.key === 'Enter' || event.key === ' ') && !event.repeat && pressFocused()) {
+    event.preventDefault()
     return
   }
   const dir = KEY_DIRS[event.key]
@@ -557,6 +648,8 @@ window.addEventListener('keydown', (event) => {
     skipAhead()
   }
 })
+
+allowMenuSetup(() => booted && stage.kind === 'game' && game.mode === 'title')
 
 window.addEventListener('keyup', (event) => {
   const dir = KEY_DIRS[event.key]
@@ -643,6 +736,7 @@ function listen(target: HTMLCanvasElement): void {
   target.addEventListener('pointermove', (event) => {
     if (event.pointerType === 'mouse' && swiping === -1) {
       hover = hitAt(event)
+      padFocus = false
     }
     if (swiping !== event.pointerId) return
     const dx = event.clientX - swipeX
@@ -852,6 +946,7 @@ function frame(now: number): void {
   else if (booted && game.mode === 'title') hits = drawTitle(ctx, v, 0)
   else hits = drawScreen(ctx, game, v)
   drawToast(v)
+  drawPadFocus()
 
   const sinceBoot = booted ? (now - bootEndedAt) / 1000 : 1
   const stageGlitch = stage.kind === 'ending' ? stage.ending.glitch : stage.kind === 'finale' ? stage.finale.glitch : stage.kind === 'upgrade' ? stage.up.glitch : 0

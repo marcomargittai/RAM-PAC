@@ -16,9 +16,9 @@ function art(name: string): HTMLImageElement {
   return im
 }
 
-const KEYART = art('title')
-const KEY_W = 261
-const KEY_H = 88
+const KEYART = art('title-booklet')
+const KEY_W = 566
+const KEY_H = 173
 
 // fixed, so the sky does not reshuffle every frame
 const STARS = Array.from({ length: 140 }, (_, i) => {
@@ -452,7 +452,7 @@ export function drawTitle(ctx: CanvasRenderingContext2D, view: View, form: numbe
   if (sprite) drawFacing(ctx, sprite, px, rowY, 40, 'right', 'right')
 
   // the key art and, right under it, what this game is
-  const scale = portrait ? (W * 0.92) / KEY_W : 3
+  const scale = portrait ? (W * 0.92) / KEY_W : (261 * 3) / KEY_W
   const kw = KEY_W * scale
   const kh = KEY_H * scale
   const kx = W / 2 - kw / 2

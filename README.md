@@ -67,13 +67,31 @@ Test mode for playtesting: open https://pac-ram-infinite-profit.vercel.app/?dev 
 
 Arrow keys, WASD or swipes to move. Enter, Space or a tap starts and continues. Esc skips a news screen. P pauses, M mutes, F toggles fullscreen.
 
+### Arcade cabinet
+
+The cabinet's stick and two buttons go through a generic USB encoder, which the browser reads as a gamepad (`src/gamepad.ts`). Nothing else needs installing: plug it in and press a button once so the browser notices it.
+
+- Stick: moves you in a board. On every other screen it moves a pink frame between the buttons (title, pause menu, game over, high scores, ending)
+- SELECT (pink): presses the framed button, otherwise starts and continues
+- BACK (blue): pauses during a board, skips a news screen, leaves the high scores
+
+It accepts a stick on axes 0/1, a hat switch, d-pad buttons or another axis pair, and encoders switched to keyboard mode (MAME keys: Ctrl/Alt/Shift/5 are SELECT, Tab is BACK).
+
+By default button 1 is BACK and every other button is SELECT. If they come out swapped, hold the blue button for 3 seconds on the title screen: it becomes BACK and is remembered in that browser (or open the game once with `?menu=<n>`). Add `?pad` to the address for a live readout of the stick and button numbers.
+
+The controller only works on a secure page: the Vercel address, `localhost` or `127.0.0.1`. Browsers do not count a gamepad press as a click, so sound and fullscreen wait for one keyboard or mouse input; on the cabinet, start Chrome like this so neither is needed:
+
+```bash
+open -a "Google Chrome" --args --kiosk --autoplay-policy=no-user-gesture-required https://pac-ram-infinite-profit.vercel.app/
+```
+
 ## Not in this version
 
 No voice (text only), no rogue-AI story or OS takeover, no online leaderboard and no analytics. The top-valuations board is kept on the player's own device.
 
 ## Art and sound
 
-Sprites are drawn by scripts in `tools/`: `ghosts.py` (the five resistance ghosts), `minis.py` (consumers), `pacforms.py` (the company's builds), `keyart.py` (title art and `public/og.jpg`). Music and sound effects were made with ElevenLabs and live in `public/audio`.
+Sprites are drawn by scripts in `tools/`: `ghosts.py` (the five resistance ghosts), `minis.py` (consumers), `pacforms.py` (the company's builds), `keyart.py` (title art and `public/og.jpg`). The game now uses the booklet art: the company's builds per era (`public/sprites/era-pac*.png`, Past cyan, Present purple, Future red, and the round red build), laptop consumers (`consumer-*.png`), the RAM stick (`ram-booklet.png`) and the PAC-RAM wordmark (`public/art/logo.png`, `title-booklet.png`). The older drawn sprites are still in the folder. Music and sound effects were made with ElevenLabs and live in `public/audio`.
 
 ## Disclaimer
 

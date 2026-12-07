@@ -136,7 +136,21 @@ export function wrap(ctx: CanvasRenderingContext2D, value: string, max: number):
   return lines
 }
 
+// The team's PAC-RAM wordmark from the booklet, used wherever the name is drawn.
+const WORDMARK = new Image()
+WORDMARK.src = `${import.meta.env.BASE_URL}art/logo.png`
+
 export function logo(ctx: CanvasRenderingContext2D, value: string, x: number, y: number, size: number, color: string, align: CanvasTextAlign = 'left'): void {
+  if (value === 'PAC RAM' && WORDMARK.complete && WORDMARK.naturalWidth) {
+    const h = size * 1.25
+    const w = (h * WORDMARK.naturalWidth) / WORDMARK.naturalHeight
+    const left = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x
+    ctx.save()
+    ctx.imageSmoothingEnabled = false
+    ctx.drawImage(WORDMARK, Math.round(left), Math.round(y - h / 2), Math.round(w), Math.round(h))
+    ctx.restore()
+    return
+  }
   ctx.save()
   ctx.font = `italic 900 ${size}px ${DISPLAY}`
   ctx.textAlign = align
@@ -484,7 +498,7 @@ function drawLandscape(ctx: CanvasRenderingContext2D, game: Game, frame: Frame, 
   drawField(ctx, game, frame, th, 36, 104)
   const px = 836
   drawMarket(ctx, game, px, 96, W - 24 - px, 776, frame.view.time)
-  label(ctx, 'ARROWS/WASD MOVE \u00B7 P PAUSE \u00B7 M MUTE', 36 + 380, 884, 15, 'rgba(150, 214, 255, 0.3)')
+  label(ctx, 'STICK/ARROWS MOVE \u00B7 BACK/ESC PAUSE \u00B7 M MUTE', 36 + 380, 884, 15, 'rgba(150, 214, 255, 0.3)')
 }
 
 // Cards on a phone are drawn larger, around the board's centre. The frame is

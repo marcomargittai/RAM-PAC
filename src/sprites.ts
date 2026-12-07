@@ -22,6 +22,12 @@ const minis: HTMLCanvasElement[] = []
 let form = 0
 const laws: GhostSet[] = []
 let ready = false
+let ramArt: HTMLCanvasElement | null = null
+
+/** The booklet's RAM stick: green board, black chips, gold contacts. */
+export function ramSprite(): HTMLCanvasElement | null {
+  return ready ? ramArt : null
+}
 
 export function spritesReady(): boolean {
   return ready
@@ -51,13 +57,15 @@ function paint(
   mode: 'body' | 'eyes',
 ): HTMLCanvasElement {
   const canvas = document.createElement('canvas')
-  canvas.width = 32
-  canvas.height = 32
+  const w = (source as HTMLImageElement | HTMLCanvasElement).width || 32
+  const h = (source as HTMLImageElement | HTMLCanvasElement).height || 32
+  canvas.width = w
+  canvas.height = h
   const ctx = canvas.getContext('2d')
   if (!ctx) return canvas
   ctx.imageSmoothingEnabled = false
   ctx.drawImage(source, 0, 0)
-  const image = ctx.getImageData(0, 0, 32, 32)
+  const image = ctx.getImageData(0, 0, w, h)
   const data = image.data
   const corner = 0
   const key =
@@ -153,23 +161,20 @@ function ghostSet(source: CanvasImageSource, tint: string | null, color: string)
 // Drawn by the group: a judge, a protester, a lawyer, the law itself and a
 // decree on a scroll.
 const LAW_FILES = ['res-judge.png', 'res-protester.png', 'res-lawyer.png', 'res-law.png', 'res-scroll.png']
-// The consumers: a little person walking with a RAM stick, frames stride, pass, stride.
-const MINI_FILES = ['mini-walk1.png', 'mini-walk2.png', 'mini-walk3.png']
+// The consumers, from the booklet: a laptop whose lid snaps open and shut as it moves.
+const MINI_FILES = ['consumer-open.png', 'consumer-shut.png', 'consumer-open.png']
 
-// The group's Infinite Labs sprites: the same build in every era, the thicc
-// one with its mouth wide open once nobody stopped it (the last era and after).
-const PAC_FILES: string[][] = [
-  ['infinite-closed.png', 'infinite-half.png', 'infinite-open.png'],
-  ['infinite-closed.png', 'infinite-half.png', 'infinite-open.png'],
-  ['infinite-closed.png', 'infinite-half.png', 'infinite-thicc.png'],
-  ['infinite-closed.png', 'infinite-half.png', 'infinite-thicc.png'],
-]
+// The booklet's Infinite Labs: it grows each era, Past (cyan), Present (purple),
+// Future (red), and the round red build once nobody stopped it.
+const PAC_FILES: string[][] = [1, 2, 3, 4].map((n) => ['closed', 'half', 'open'].map((m) => `era-pac${n}-${m}.png`))
 
 export function loadSprites(): Promise<void> {
   const frames = PAC_FILES.flat().map(loadImage)
-  return Promise.all([...LAW_FILES.map(loadImage), ...frames, ...MINI_FILES.map(loadImage)]).then((images) => {
+  return Promise.all([...LAW_FILES.map(loadImage), ...frames, ...MINI_FILES.map(loadImage), loadImage('ram-booklet.png')]).then((images) => {
     const pacs = images.slice(LAW_FILES.length, LAW_FILES.length + frames.length)
-    minis.splice(0, minis.length, ...images.slice(LAW_FILES.length + frames.length).map((im) => paint(im!, null, 'body')))
+    const rest = images.slice(LAW_FILES.length + frames.length)
+    ramArt = paint(rest.pop()!, null, 'body')
+    minis.splice(0, minis.length, ...rest.map((im) => paint(im!, null, 'body')))
     forms.splice(0, forms.length, ...FORMS.map((_, i) => pacs.slice(i * 3, i * 3 + 3).map((im) => paint(im!, null, 'body'))))
     laws.splice(0, laws.length, ...images.slice(0, LAW_FILES.length).map((im, i) => ghostSet(im!, null, LAWS[i]?.color ?? '#ffffff')))
     ready = true
