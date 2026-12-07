@@ -138,7 +138,21 @@ export function wrap(ctx: CanvasRenderingContext2D, value: string, max: number):
   return lines
 }
 
+// The team's PAC-RAM wordmark from the booklet, used wherever the name is drawn.
+const WORDMARK = new Image()
+WORDMARK.src = `${import.meta.env.BASE_URL}art/logo.png`
+
 export function logo(ctx: CanvasRenderingContext2D, value: string, x: number, y: number, size: number, color: string, align: CanvasTextAlign = 'left'): void {
+  if (value === 'PAC RAM' && WORDMARK.complete && WORDMARK.naturalWidth) {
+    const h = size * 1.25
+    const w = (h * WORDMARK.naturalWidth) / WORDMARK.naturalHeight
+    const left = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x
+    ctx.save()
+    ctx.imageSmoothingEnabled = false
+    ctx.drawImage(WORDMARK, Math.round(left), Math.round(y - h / 2), Math.round(w), Math.round(h))
+    ctx.restore()
+    return
+  }
   ctx.save()
   ctx.font = `italic 900 ${size}px ${DISPLAY}`
   ctx.textAlign = align
@@ -569,7 +583,7 @@ function drawVitals(ctx: CanvasRenderingContext2D, game: Game, th: Theme, x: num
   })
   const mhz = Math.round(clock * 4200)
   label(ctx, `CLOCK: ${mhz} MHZ ${surging ? 'INCREASING' : 'STABLE'}`, x + 16, y + h - 44, 19, ICE, 'left')
-  label(ctx, 'ARROWS/WASD MOVE · P PAUSE · M MUTE', x + 16, y + h - 20, 16, 'rgba(226, 245, 255, 0.45)', 'left')
+  label(ctx, 'STICK/ARROWS MOVE · MENU/P PAUSE · M MUTE', x + 16, y + h - 20, 16, 'rgba(226, 245, 255, 0.45)', 'left')
 }
 
 function drawSkip(ctx: CanvasRenderingContext2D, frame: Frame, x: number, y: number): void {

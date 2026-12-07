@@ -20,6 +20,9 @@ const forms: HTMLCanvasElement[][] = []
 let form = 0
 const laws: GhostSet[] = []
 let ready = false
+// Consumers are laptops (lid open, lid snapping shut) and RAM is a memory stick, from the booklet art.
+const consumers: HTMLCanvasElement[] = []
+let ramStick: HTMLCanvasElement | null = null
 
 export function spritesReady(): boolean {
   return ready
@@ -49,13 +52,15 @@ function paint(
   mode: 'body' | 'eyes',
 ): HTMLCanvasElement {
   const canvas = document.createElement('canvas')
-  canvas.width = 32
-  canvas.height = 32
+  const w = (source as HTMLImageElement | HTMLCanvasElement).width || 32
+  const h = (source as HTMLImageElement | HTMLCanvasElement).height || 32
+  canvas.width = w
+  canvas.height = h
   const ctx = canvas.getContext('2d')
   if (!ctx) return canvas
   ctx.imageSmoothingEnabled = false
   ctx.drawImage(source, 0, 0)
-  const image = ctx.getImageData(0, 0, 32, 32)
+  const image = ctx.getImageData(0, 0, w, h)
   const data = image.data
   const corner = 0
   const key =
@@ -119,8 +124,12 @@ const LAW_FILES = ['ghost-act.png', 'ghost-ban.png', 'ghost-bill.png', 'ghost-ca
 
 export function loadSprites(): Promise<void> {
   const frames = FORMS.flatMap((f) => ['closed', 'half', 'open'].map((m) => loadImage(`${f.file}-${m}.png`)))
-  return Promise.all([...LAW_FILES.map(loadImage), ...frames]).then((images) => {
-    const pacs = images.slice(LAW_FILES.length)
+  const extras = ['consumer-open.png', 'consumer-shut.png', 'ram.png'].map(loadImage)
+  return Promise.all([...LAW_FILES.map(loadImage), ...frames, ...extras]).then((images) => {
+    const pacs = images.slice(LAW_FILES.length, LAW_FILES.length + frames.length)
+    const [open, shut, ram] = images.slice(LAW_FILES.length + frames.length)
+    consumers.splice(0, consumers.length, paint(open!, null, 'body'), paint(shut!, null, 'body'))
+    ramStick = paint(ram!, null, 'body')
     forms.splice(0, forms.length, ...FORMS.map((_, i) => pacs.slice(i * 3, i * 3 + 3).map((im) => paint(im!, null, 'body'))))
     laws.splice(0, laws.length, ...images.slice(0, LAW_FILES.length).map((im) => ghostSet(im!, null)))
     ready = true
@@ -147,6 +156,15 @@ export function pacFrameOf(index: number, open: number): HTMLCanvasElement | nul
   if (!ready) return null
   const step = Math.floor(open) % 4
   return forms[index]?.[step === 3 ? 1 : step] ?? null
+}
+
+export function consumerFrame(t: number): HTMLCanvasElement | null {
+  if (!ready) return null
+  return consumers[Math.floor(t) % 2] ?? null
+}
+
+export function ramSprite(): HTMLCanvasElement | null {
+  return ready ? ramStick : null
 }
 
 export function lawSprite(index: number, look: GhostLook): HTMLCanvasElement | null {

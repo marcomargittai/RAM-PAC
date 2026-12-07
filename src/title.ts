@@ -15,9 +15,9 @@ function art(name: string): HTMLImageElement {
   return im
 }
 
-const KEYART = art('title')
-const KEY_W = 261
-const KEY_H = 88
+const KEYART = art('logo')
+const KEY_W = 566
+const KEY_H = 105
 
 // fixed, so the sky does not reshuffle every frame
 const STARS = Array.from({ length: 140 }, (_, i) => {
@@ -193,7 +193,7 @@ export function drawTitle(ctx: CanvasRenderingContext2D, view: View, form: numbe
   fill(ctx, 'rgba(226, 245, 255, 0.75)', -ex, horizon - 1, W + ex * 2, 2)
 
   // the key art
-  const scale = portrait ? (W * 0.94) / KEY_W : Math.floor((W * 0.76) / KEY_W)
+  const scale = portrait ? (W * 0.94) / KEY_W : (W * 0.7) / KEY_W
   const kw = KEY_W * scale
   const kh = KEY_H * scale
   const kx = W / 2 - kw / 2

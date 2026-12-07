@@ -1,7 +1,7 @@
 import { LEVELS } from './levels'
 import { CAUGHT_HOLD, CLEAR_HOLD, MILESTONE_HOLD, SEAL_HOLD, visual, type Dir, type Game, type Ghost } from './sim'
 import { ALERT, FRIGHT, GLOW, ICE, VOID, eraOf, theme, type Theme } from './palette'
-import { drawFacing, drawUpright, lawSprite, pacFrame, type GhostLook } from './sprites'
+import { consumerFrame, drawFacing, drawUpright, lawSprite, pacFrame, ramSprite, type GhostLook } from './sprites'
 
 const TILE = 40
 export const MONO = '"VT323", "Share Tech Mono", ui-monospace, monospace'
@@ -376,19 +376,28 @@ function drawPellets(ctx: CanvasRenderingContext2D, game: Game, tile: number, th
     const x = dot.x * tile + tile / 2
     const y = dot.y * tile + tile / 2
     const twinkle = 0.72 + 0.28 * Math.sin(game.time * 3.2 + dot.x * 1.7 + dot.y * 2.3)
+    const stick = ramSprite()
     ctx.globalAlpha = 0.18 * twinkle
     ctx.fillStyle = th.pellet
     ctx.beginPath()
     ctx.arc(x, y, 7, 0, Math.PI * 2)
     ctx.fill()
     ctx.globalAlpha = twinkle
-    ctx.beginPath()
-    ctx.arc(x, y, 3.4, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.fillStyle = th.pelletHot
-    ctx.beginPath()
-    ctx.arc(x - 0.8, y - 0.8, 1.5, 0, Math.PI * 2)
-    ctx.fill()
+    if (stick) {
+      // a RAM stick, twice its pixel size so it reads at arcade distance
+      const sw = stick.width * 1.5
+      const sh = stick.height * 1.5
+      ctx.imageSmoothingEnabled = false
+      ctx.drawImage(stick, Math.round(x - sw / 2), Math.round(y - sh / 2), Math.round(sw), Math.round(sh))
+    } else {
+      ctx.beginPath()
+      ctx.arc(x, y, 3.4, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.fillStyle = th.pelletHot
+      ctx.beginPath()
+      ctx.arc(x - 0.8, y - 0.8, 1.5, 0, Math.PI * 2)
+      ctx.fill()
+    }
     ctx.globalAlpha = 1
     const callout =
       game.mode === 'play' && game.intro > 0 && game.callouts.some((chip) => chip.x === dot.x && chip.y === dot.y)
@@ -426,11 +435,14 @@ function drawPlayer(ctx: CanvasRenderingContext2D, game: Game, tile: number, th:
 
 function drawMinis(ctx: CanvasRenderingContext2D, game: Game, tile: number): void {
   const moving = game.mode === 'play'
-  const size = Math.max(12, Math.round(actorSize(game.levelIndex) * 0.5))
+  const size = Math.max(16, Math.round(actorSize(game.levelIndex) * 0.7))
   for (const mini of game.minis) {
     const pos = visual(mini)
-    const open = moving ? game.time * 7 + mini.id * 0.9 : 0.4
-    drawPacAt(ctx, pos.x * tile + tile / 2, pos.y * tile + tile / 2, size, mini.dir, open)
+    const open = moving ? game.time * 4 + mini.id * 0.9 : 0
+    const laptop = consumerFrame(open)
+    // consumers are laptops; they stay upright and only mirror to face left
+    if (laptop) drawUpright(ctx, laptop, pos.x * tile + tile / 2, pos.y * tile + tile / 2, size, mini.dir)
+    else drawPacAt(ctx, pos.x * tile + tile / 2, pos.y * tile + tile / 2, size, mini.dir, open)
   }
 }
 

@@ -5,7 +5,7 @@ import { countdown, type Entry } from './leaderboard'
 import { ALERT, GLOW, ICE, VOID, theme } from './palette'
 import { MONO, brackets, clamp, fill, hatch, label, panel, tag } from './render'
 import { button, drawBackdrop, hit, logo, text, wrap, type Frame, type Hit, type View } from './screen'
-import { drawFacing, drawUpright, lawSprite, pacFrame } from './sprites'
+import { drawFacing, drawUpright, lawSprite, pacFrame, ramSprite } from './sprites'
 import type { StoryPlayer } from './story'
 
 export function frameFor(ctx: CanvasRenderingContext2D, view: View, W: number, H: number): Frame {
@@ -291,7 +291,13 @@ export function drawBriefing(ctx: CanvasRenderingContext2D, view: View): Hit[] {
       if (art) drawFacing(ctx, art, x, y, 64, 'right', 'right')
     }],
     ['RAM', 'Memory chips. Eat them to grow smarter and stronger. Eat every one to take over the server.', (x, y) => {
+      const stick = ramSprite()
       for (let i = 0; i < 3; i++) {
+        if (stick) {
+          ctx.imageSmoothingEnabled = false
+          ctx.drawImage(stick, x - 38 + i * 26 - 1, y - 6, stick.width * 1.6, stick.height * 1.6)
+          continue
+        }
         ctx.fillStyle = ICE
         ctx.globalAlpha = 0.25
         ctx.beginPath()
@@ -329,7 +335,7 @@ export function drawBriefing(ctx: CanvasRenderingContext2D, view: View): Hit[] {
     lines.forEach((line, i) => label(ctx, line, textX, y + 12 + i * (body + 2), body, GLOW, 'left'))
     y += portrait ? 200 : 130
   }
-  label(ctx, view.touch ? 'MOVE: SWIPE ANYWHERE' : 'MOVE: ARROWS · WASD · SWIPE', W / 2, H - 150, portrait ? 32 : 26, ICE)
+  label(ctx, view.touch ? 'MOVE: SWIPE ANYWHERE' : 'MOVE: STICK · ARROWS · WASD', W / 2, H - 150, portrait ? 32 : 26, ICE)
   const pulse = 0.6 + 0.4 * Math.sin(t * 5.5)
   ctx.globalAlpha = pulse
   button(ctx, frame, 'action', 'START ESCAPE', W / 2 - 150, H - 120, 300, 56, ICE, 18)

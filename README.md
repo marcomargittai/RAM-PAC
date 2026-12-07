@@ -34,6 +34,24 @@ npm run preview
 - Test mode: open the game with `?dev` (for example `https://marcomargittai.com/pac-ram/?dev`). It stays on in that browser and shows a SKIP BOARD button (also the `]` key); `?dev=0` turns it off. Runs in test mode are never sent to the online board
 - Three small pacs are consumers. They wander and eat RAM, which does not score or fill a surge. Eat one and it stays gone.
 
+## Arcade cabinet
+
+The cabinet's stick and buttons go through a generic USB encoder, which the browser reads as a gamepad (`src/gamepad.ts`). No extra program is needed: plug it in and press any button once so the browser notices it.
+
+- Stick: move, pick story answers, move through the pause menu
+- SELECT (pink): start, continue, confirm
+- MENU (blue): pause menu during a board; skips a story scene everywhere else
+
+By default button 1 is MENU and every other button is SELECT. If the encoder was wired the other way, open the game once with `?menu=0` (or whichever number); it is remembered in that browser. Open with `?pad` to show a readout of the stick and the button numbers as they are pressed.
+
+Browsers do not count a gamepad press as a click, so sound and fullscreen wait for one keyboard or mouse input. On the cabinet, start Chrome like this so neither is needed:
+
+```bash
+open -a "Google Chrome" --args --kiosk --autoplay-policy=no-user-gesture-required http://127.0.0.1:43123/
+```
+
+The sprites (the three PAC-7 builds, the laptop consumers, the RAM stick and the PAC-RAM wordmark) come from the team's booklet art.
+
 ## Story
 
 The story runs as terminal logs before and between boards (`src/story.ts`), and PAC-7's own lines are voiced. After the prologue a mission briefing shows what everything on the board is: you, the RAM, the AI regulations and the surge. After the last board PAC-7 realises "the maze was never a cage. it was a menu." and the finale begins (`src/finale.ts`): the whole interface is frozen into one image, and you eat the maze, then the HUD, then the glass of the CRT itself. The music follows a tension curve: a quiet pulse while you eat the maze, a hard cut to silence when the maze is gone ("...wait." and a rumble), the full track as you break out into the interface, and silence again before the glass.

@@ -19,6 +19,7 @@ import { CHAT_VOICES } from './chat'
 import { CREDIT_URL, FROM_PORTFOLIO, drawTitle } from './title'
 import { readChallenge, shareRun } from './share'
 import './style.css'
+import './gamepad'
 
 type Stage =
   | { kind: 'game' }
@@ -63,6 +64,9 @@ let card: Card | null = null
 let cardSig = ''
 let hits: Hit[] = []
 let hover: HitId | null = null
+// The arcade stick moves through the pause menu: RESUME, LEADERBOARD, MAIN MENU.
+const PAUSE_ITEMS: HitId[] = ['action', 'board', 'menu']
+let pausePick = 0
 let pressed: { id: HitId; pointer: number } | null = null
 let loadedAt = performance.now()
 let booted = calm.matches
@@ -649,8 +653,8 @@ window.addEventListener('keydown', (event) => {
     } else if (tk.phase === 'spread') {
       if (event.key === 'Enter' || event.key === ' ') tk.leaveSpread()
     } else if (tk.phase === 'chat') {
-      if (event.key === '1') tk.choose(0)
-      else if (event.key === '2') tk.choose(1)
+      if (event.key === '1' || event.key === 'ArrowLeft' || event.key === 'ArrowUp') tk.choose(0)
+      else if (event.key === '2' || event.key === 'ArrowRight' || event.key === 'ArrowDown') tk.choose(1)
     } else if (tk.phase === 'name') {
       if (event.key === 'Enter') saveTakeover(false)
       else if (event.key.length === 1 && document.activeElement !== nameInput) typeIntoName(event.key)
@@ -675,13 +679,36 @@ window.addEventListener('keydown', (event) => {
     audio.play('click', 0.4)
     return
   }
+  const paused = stage.kind === 'game' && game.mode === 'pause'
+  if (paused && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+    event.preventDefault()
+    pausePick = (pausePick + (event.key === 'ArrowDown' ? 1 : PAUSE_ITEMS.length - 1)) % PAUSE_ITEMS.length
+    hover = PAUSE_ITEMS[pausePick]!
+    audio.play('click', 0.4)
+    return
+  }
+  if (paused && (event.key === 'Enter' || event.key === ' ') && pausePick > 0) {
+    event.preventDefault()
+    if (event.repeat) return
+    const pick = PAUSE_ITEMS[pausePick]!
+    pausePick = 0
+    hover = null
+    press(pick)
+    return
+  }
   if (dir) {
     event.preventDefault()
     audio.unlock()
     steer(dir)
   } else if (event.key === 'p' || event.key === 'P') {
     event.preventDefault()
-    pressPause()
+    // on the cabinet MENU is the only other button, so outside a board it skips a story scene
+    if (stage.kind === 'story' || stage.kind === 'upgrade') skipAhead()
+    else {
+      pausePick = 0
+      hover = null
+      pressPause()
+    }
   } else if (event.key === 'Escape') {
     event.preventDefault()
     if (stage.kind === 'story' || stage.kind === 'upgrade') skipAhead()
