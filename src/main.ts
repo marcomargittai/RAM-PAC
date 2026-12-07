@@ -15,7 +15,7 @@ import { setPacForm } from './sprites'
 import { Upgrade } from './upgrade'
 import { drawTitle } from './title'
 import './style.css'
-import { allowMenuSetup } from './gamepad'
+import { allowMenuSetup, padSeen } from './gamepad'
 
 type Stage =
   | { kind: 'game' }
@@ -92,7 +92,10 @@ function navigate(key: string): boolean {
   return true
 }
 
-if (import.meta.env.DEV) (window as unknown as { __nav: unknown }).__nav = () => ({ hover, padFocus, navigating: navigating(), items: navItems().map((h) => h.id) })
+if (import.meta.env.DEV) {
+  ;(window as unknown as { __nav: unknown }).__nav = () => ({ hover, padFocus, navigating: navigating(), stage: stage.kind, mode: game.mode, items: navItems().map((h) => h.id) })
+  ;(window as unknown as { __game: unknown }).__game = () => game
+}
 
 // SELECT on a highlighted button presses it; returns false when nothing is highlighted.
 function pressFocused(): boolean {
@@ -300,8 +303,18 @@ function startEnding(): void {
 // win goes straight back into a new run. The run is still kept on the board.
 function finishEnding(): void {
   document.title = TITLE
-  keep({ name: 'INFINITE LABS', score: game.score, level: LEVELS.length, escaped: true, at: Date.now() })
+  keep({ name: 'INFINITE LABS', score: game.score, level: endedByLoss ? game.levelIndex : LEVELS.length, escaped: !endedByLoss, at: Date.now() })
+  endedByLoss = false
   runAgain()
+}
+
+// Out of lives, the player can still watch the ending: the company is rebuilt
+// into its last form and eats the screen, so the message gets across anyway.
+let endedByLoss = false
+function endAfterLoss(): void {
+  if (stage.kind !== 'game' || game.mode !== 'lose') return
+  endedByLoss = true
+  game.mode = 'win' // direct() takes it from here: upgrade, finale, ending
 }
 
 function openEntry(escaped: boolean, level: number): void {
@@ -347,6 +360,7 @@ function runAgain(): void {
   document.title = TITLE
   told = new Set()
   grown = 0
+  endedByLoss = false
   seenPrologue = false
   startRun(game)
   game.mode = 'title'
@@ -454,6 +468,7 @@ function press(id: HitId): void {
   else if (id === 'action') pressStart()
   else if (id === 'skip') skipAhead()
   else if (id === 'save') saveEntry(false)
+  else if (id === 'finale') endAfterLoss()
   else if (id === 'again') {
     if (stage.kind === 'board') leaveBoard()
     else runAgain()
@@ -498,7 +513,21 @@ function showToast(text: string, seconds = 4): void {
 
 // The button the arcade stick is on: a pulsing pink frame with a pointer, big
 // enough to read from across the room.
+// With the cabinet's stick there is always a framed button, so SELECT presses
+// exactly what the player sees (it never skips ahead past an unseen default).
+const DEFAULT_FOCUS: HitId[] = ['finale', 'action', 'yes', 'save', 'again', 'skip']
+function autoFocus(): void {
+  if (!padSeen() || !navigating()) return
+  const items = navItems()
+  if (!items.length) return
+  if (padFocus && hover && items.some((h) => h.id === hover)) return
+  if (!padFocus && hover && items.some((h) => h.id === hover)) return // the mouse is on one
+  hover = (DEFAULT_FOCUS.map((id) => items.find((h) => h.id === id)).find(Boolean) ?? items[0]!).id
+  padFocus = true
+}
+
 function drawPadFocus(): void {
+  autoFocus()
   if (!padFocus || !hover || !navigating()) return
   const h = hits.find((hit) => hit.id === hover)
   if (!h) return

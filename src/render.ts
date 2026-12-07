@@ -467,7 +467,7 @@ function drawMinis(ctx: CanvasRenderingContext2D, game: Game, tile: number): voi
   const size = Math.max(20, Math.round(actorSize(game.levelIndex) * 1.05))
   for (const mini of game.minis) {
     const pos = visual(mini)
-    const step = moving ? game.time * 8 + mini.id * 1.3 : 1
+    const step = moving ? game.time * 4 + mini.id * 1.3 : 0
     const x = pos.x * tile + tile / 2
     const y = pos.y * tile + tile / 2
     // on the last board they are prey, and they shake

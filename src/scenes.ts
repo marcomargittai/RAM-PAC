@@ -302,7 +302,7 @@ export function drawBriefing(ctx: CanvasRenderingContext2D, view: View): Hit[] {
     for (let sx = hand + gap - roll; sx < lane.x + lane.w + gap; sx += gap) briefStick(ctx, sx, floor - 9, 1.5)
     for (let i = 0; i < count; i++) {
       const px = lead - i * spacing
-      const art = miniFrame(t * 7 + i * 1.5)
+      const art = miniFrame(t * 4 + i * 1.5)
       if (art) drawUpright(ctx, art, px, cy, man, 'right')
     }
     // a "+1 RAM" rises each time one is picked up

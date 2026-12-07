@@ -41,6 +41,12 @@ export function allowMenuSetup(check: () => boolean): void {
   canSetMenu = check
 }
 
+let seen = false
+/** True once a controller has been used on this page. */
+export function padSeen(): boolean {
+  return seen
+}
+
 let held: Key | null = null
 const down = new Set<string>()
 let readout: HTMLDivElement | null = null
@@ -130,6 +136,7 @@ function poll(): void {
   const setup = canSetMenu()
   for (const pad of pads) {
     dir ??= direction(pad)
+    if (!seen && (dir || pad.buttons.some(isPressed))) seen = true
     pad.buttons.forEach((button, i) => {
       if (!isPressed(button)) return
       if (pad.mapping === 'standard' && i >= 12 && i <= 15) return

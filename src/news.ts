@@ -409,7 +409,7 @@ export function drawNews(ctx: CanvasRenderingContext2D, view: View, news: NewsPl
 
   const touch = view.touch
   const fs = portrait ? 28 : 20
-  label(ctx, touch ? 'TAP ▸ CONTINUE' : 'ENTER / TAP ▸ CONTINUE', 40, footY - (portrait ? 10 : 0), fs, 'rgba(150, 214, 255, 0.55)', 'left')
+  label(ctx, touch ? 'TAP ▸ CONTINUE' : 'SELECT ▸ CONTINUE', 40, footY - (portrait ? 10 : 0), fs, 'rgba(150, 214, 255, 0.55)', 'left')
   const bw = portrait ? 200 : 130
   const bh = portrait ? 64 : 40
   button(ctx, frame, 'skip', 'SKIP ▸▸', W - 40 - bw, footY - bh / 2 - (portrait ? 10 : 0), bw, bh, GLOW, portrait ? 20 : 13)

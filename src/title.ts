@@ -325,7 +325,7 @@ function cast(ctx: CanvasRenderingContext2D, W: number, y: number, portrait: boo
   const you = pacFrameOf(form, t * 8)
   if (you) drawFacing(ctx, you, at(0), y + bob(0), size * 1.15, 'right', 'right')
   stick(ctx, at(1), y + bob(1), portrait ? 2.2 : 1.9)
-  const mini = miniFrame(t * 6)
+  const mini = miniFrame(t * 4)
   if (mini) drawUpright(ctx, mini, at(2), y + bob(2), size)
   for (const g of ghosts) {
     const sp = lawSprite(g, 'body')

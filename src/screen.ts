@@ -30,6 +30,7 @@ export type HitId =
   | 'save'
   | 'again'
   | 'name'
+  | 'finale'
 
 export interface Hit {
   id: HitId
@@ -319,7 +320,7 @@ function drawBoot(ctx: CanvasRenderingContext2D, view: View): void {
     ctx.roundRect(left + 4, y - barH / 2 + 4, (barW - 8) * steps, barH - 8, (barH - 8) / 2)
     ctx.fill()
   }
-  label(ctx, 'PRESS START TO SKIP', left, y + lineH * 1.3, size * 0.7, 'rgba(150, 214, 255, 0.5)', 'left')
+  label(ctx, 'PRESS SELECT TO SKIP', left, y + lineH * 1.3, size * 0.7, 'rgba(150, 214, 255, 0.5)', 'left')
 }
 
 function drawHeader(ctx: CanvasRenderingContext2D, game: Game, frame: Frame, W: number, th: Theme, compact: boolean): void {
@@ -447,7 +448,9 @@ function drawCard(ctx: CanvasRenderingContext2D, frame: Frame, card: Card, th: T
   const bodyH = body.length * 30
   const buttons: Array<[HitId, string, string]> = pause
     ? [['action', 'RESUME', ICE], ['board', 'LEADERBOARD', GLOW], ['menu', 'MAIN MENU', GLOW]]
-    : [['action', card.action.toUpperCase(), tone]]
+    : card.mode === 'lose'
+      ? [['finale', 'SEE THE ENDING', ICE], ['action', card.action.toUpperCase(), tone]]
+      : [['action', card.action.toUpperCase(), tone]]
   const bh = 52
   const gap = 12
   const buttonsH = buttons.length * bh + (buttons.length - 1) * gap
@@ -493,12 +496,18 @@ function drawCard(ctx: CanvasRenderingContext2D, frame: Frame, card: Card, th: T
 }
 
 
+// During a board the stats panel shows only what matters for playing.
+function playing(game: Game): boolean {
+  return game.mode === 'ready' || game.mode === 'play' || game.mode === 'pause'
+}
+
 function drawLandscape(ctx: CanvasRenderingContext2D, game: Game, frame: Frame, th: Theme, W: number): void {
   drawHeader(ctx, game, frame, W, th, false)
   drawField(ctx, game, frame, th, 36, 104)
   const px = 836
-  drawMarket(ctx, game, px, 96, W - 24 - px, 776, frame.view.time)
-  label(ctx, 'STICK/ARROWS MOVE \u00B7 BACK/ESC PAUSE \u00B7 M MUTE', 36 + 380, 884, 15, 'rgba(150, 214, 255, 0.3)')
+  const lean = playing(game)
+  drawMarket(ctx, game, px, 96, W - 24 - px, lean ? 196 : 776, frame.view.time, { big: false, lean })
+  label(ctx, 'STICK MOVE \u00B7 SELECT CONFIRM \u00B7 MENU PAUSE \u00B7 M MUTE', 36 + 380, 884, 15, 'rgba(150, 214, 255, 0.3)')
 }
 
 // Cards on a phone are drawn larger, around the board's centre. The frame is
@@ -592,7 +601,7 @@ function drawPhone(ctx: CanvasRenderingContext2D, game: Game, frame: Frame, th: 
 
   // under the board: the stock ticker
   const y0 = b.y + size + 22
-  drawMarket(ctx, game, 20, y0, W - 40, PHONE_H - y0 - 14, view.time, { big: true })
+  drawMarket(ctx, game, 20, y0, W - 40, PHONE_H - y0 - 14, view.time, { big: true, lean: playing(game) })
   if (DEV) {
     ctx.globalAlpha = 0.8
     button(ctx, frame, 'skip', 'SKIP LEVEL \u25B8', W - 20 - 210, 92, 210, 44, ALERT, 20)
@@ -603,5 +612,5 @@ function drawPhone(ctx: CanvasRenderingContext2D, game: Game, frame: Frame, th: 
 function drawPortrait(ctx: CanvasRenderingContext2D, game: Game, frame: Frame, th: Theme, W: number): void {
   drawHeader(ctx, game, frame, W, th, true)
   drawField(ctx, game, frame, th, 20, 138)
-  drawMarket(ctx, game, 20, 916, W - 40, 254, frame.view.time)
+  drawMarket(ctx, game, 20, 916, W - 40, 254, frame.view.time, { big: false, lean: playing(game) })
 }

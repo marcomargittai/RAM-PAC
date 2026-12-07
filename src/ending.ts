@@ -426,7 +426,7 @@ export class Ending {
 
   private prompt(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, view: View, text = 'CONTINUE'): void {
     if (Math.floor(view.time * 2) % 2 === 0) return
-    write(ctx, `${view.touch ? 'TAP' : 'PRESS ENTER'} TO ${text}`, x, y, mono(size), GLOW, 'center', 2)
+    write(ctx, `${view.touch ? 'TAP' : 'PRESS SELECT'} TO ${text}`, x, y, mono(size), GLOW, 'center', 2)
   }
 
   private share(): number {
@@ -934,7 +934,7 @@ export class Ending {
       if (t >= C_READY) hits = [{ id: 'action', ...this.toScreen(f, b) }]
     } else if (t > 1.6 && !view.touch && Math.floor(view.time * 2) % 2 === 1) {
       ctx.globalAlpha = 0.6
-      write(ctx, 'ENTER ▸▸', L.dw, L.dh - 4, mono(L.smallSize), FAINT, 'right', 2)
+      write(ctx, 'SELECT ▸▸', L.dw, L.dh - 4, mono(L.smallSize), FAINT, 'right', 2)
     }
     ctx.restore()
     ctx.globalAlpha = 1
@@ -1087,7 +1087,7 @@ export class Ending {
       this.button(ctx, button, 'PLAY AGAIN', 24 * k, view.hover === 'again', ALERT)
       if (t >= S_READY) {
         hits = [{ id: 'again', ...this.toScreen(f, button) }]
-        if (!view.touch) write(ctx, 'OR PRESS ENTER', dw / 2, button.y + button.h + 18 * k, mono(17 * k), FAINT, 'center', 2)
+        if (!view.touch) write(ctx, 'OR PRESS SELECT', dw / 2, button.y + button.h + 18 * k, mono(17 * k), FAINT, 'center', 2)
       }
     }
     ctx.restore()

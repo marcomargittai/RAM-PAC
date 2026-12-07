@@ -158,11 +158,11 @@ function ghostSet(source: CanvasImageSource, tint: string | null, color: string)
 }
 
 // One sprite per kind of resistance, in the order of LAWS: FINE, PROTEST, LAWSUIT, AI ACT, BAN.
-// Drawn by the group: a judge, a protester, a lawyer, the law itself and a
-// decree on a scroll.
-const LAW_FILES = ['res-judge.png', 'res-protester.png', 'res-lawyer.png', 'res-law.png', 'res-scroll.png']
-// The consumers, from the booklet: a laptop whose lid snaps open and shut as it moves.
-const MINI_FILES = ['consumer-open.png', 'consumer-shut.png', 'consumer-open.png']
+// From the booklet: the data watchdog as a detective, a protester, a lawyer,
+// the scales of the law for the AI Act and a judge who bans datacenters.
+const LAW_FILES = ['res-detective.png', 'res-protester.png', 'res-lawyer.png', 'res-scales.png', 'res-judge.png']
+// The consumers, from the booklet: a laptop whose lid goes open, half, shut, half (Alexandra's 4 fps loop).
+const MINI_FILES = ['consumer-open.png', 'consumer-half.png', 'consumer-closed.png']
 
 // The booklet's Infinite Labs: it grows each era, Past (cyan), Present (purple),
 // Future (red), and the round red build once nobody stopped it.

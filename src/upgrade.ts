@@ -1040,6 +1040,6 @@ export class Upgrade {
     // the hint under it
     const hs = L.portrait ? 26 : 18
     const blink = Math.floor(t * 2) % 2 === 0
-    label(ctx, view.touch ? 'TAP CONTINUE' : 'PRESS ENTER', L.W / 2, y + h + (L.portrait ? 44 : 26), hs, blink ? ICE : 'rgba(150, 214, 255, 0.45)')
+    label(ctx, view.touch ? 'TAP CONTINUE' : 'PRESS SELECT', L.W / 2, y + h + (L.portrait ? 44 : 26), hs, blink ? ICE : 'rgba(150, 214, 255, 0.45)')
   }
 }

@@ -279,6 +279,9 @@ function newsBanner(ctx: CanvasRenderingContext2D, game: Game, x: number, y: num
 
 export interface MarketOpts {
   big: boolean
+  // while playing: only the score, lives, surge and market share (the client
+  // found the chart, tape and price list distracting during a board)
+  lean?: boolean
 }
 
 // The whole panel. Height is flexible: the chart takes what is left.
@@ -297,8 +300,9 @@ export function drawMarket(ctx: CanvasRenderingContext2D, game: Game, x: number,
   const ch = change(price, eraStart)
 
   // the news banner sits on top; everything else moves down under it
-  const newsH = 30 * k
-  newsBanner(ctx, game, x + 1, y + 1, w - 2, newsH, time, k)
+  const lean = !!opts.lean
+  const newsH = lean ? 0 : 30 * k
+  if (!lean) newsBanner(ctx, game, x + 1, y + 1, w - 2, newsH, time, k)
   y += newsH + 4 * k
   h -= newsH + 4 * k
 
@@ -317,14 +321,14 @@ export function drawMarket(ctx: CanvasRenderingContext2D, game: Game, x: number,
   const footH = 44 * k
   const cy = y + 112 * k
   // a tall panel also lists what everybody else pays
-  const table = h > 500
+  const table = !lean && h > 500
   const tableH = table ? 350 : 0
   // on a phone there may be no room for the chart; the price and the tape stay
   const room = h - (cy - y) - tapeH - footH - tableH - 10 * k
-  const chH = room >= 50 ? room : 0
+  const chH = !lean && room >= 50 ? room : 0
   if (chH) chart(ctx, x + pad, cy, w - pad * 2, chH)
   surgeBar(ctx, game, x + pad, cy - 16 * k, w - pad * 2, 14 * k, time, k)
-  tape(ctx, game, x + 1, cy + chH + 10 * k + tapeH / 2, w - 2, 18 * k, time)
+  if (!lean) tape(ctx, game, x + 1, cy + chH + 10 * k + tapeH / 2, w - 2, 18 * k, time)
   if (table) prices(ctx, game, x + pad, cy + chH + 10 * k + tapeH + 16, w - pad * 2)
 
   // the resistance, just as icons: dim when they're switched off
