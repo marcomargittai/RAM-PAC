@@ -1013,7 +1013,7 @@ for (let level = 0; level < 2; level++) {
   game.mode = 'play'
   update(game, 0.01, IDLE)
   if (mode(game) !== 'dying') fail('consumer test did not reach a death')
-  while (mode(game) === 'dying') update(game, 0.05, IDLE)
+  while (mode(game) === 'dying') update(game, 0.05, { dir: null, start: true, pause: false }) // CONTINUE
   if (game.minis.length !== alive) fail('dying brought consumers back')
   advanceUntil(game, 3, ['play'])
   if (game.minis.length !== alive) fail('the next life respawned consumers')

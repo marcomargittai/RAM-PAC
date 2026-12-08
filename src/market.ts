@@ -31,6 +31,10 @@ function watchCatches(game: Game): void {
   lastMode = game.mode
 }
 
+export function caughtFor(game: Game): number {
+  return game.time - caughtAt
+}
+
 export function sharePrice(game: Game): number {
   return 12 + game.score / 320
 }
@@ -282,6 +286,8 @@ export interface MarketOpts {
   // while playing: only the score, lives, surge and market share (the client
   // found the chart, tape and price list distracting during a board)
   lean?: boolean
+  // false: the caught screen is drawn as a popup over everything instead
+  caught?: boolean
 }
 
 // The whole panel. Height is flexible: the chart takes what is left.
@@ -343,7 +349,7 @@ export function drawMarket(ctx: CanvasRenderingContext2D, game: Game, x: number,
   const edible = level?.minisEdible
   label(ctx, `MARKET SHARE ${Math.round(share * 100)}%`, x + w - pad, fy, 20 * k, edible ? '#ffc94a' : ICE, 'right')
   if (game.surge > 0) fill(ctx, ALERT, x, y, 3, h)
-  if (game.mode === 'dying' || game.mode === 'lose') drawCaught(ctx, game, x, y, w, h, time, k)
+  if ((game.mode === 'dying' || game.mode === 'lose') && opts.caught !== false) drawCaught(ctx, game, x, y, w, h, time, k)
 }
 
 // Caught: the part of the resistance that got you takes over the panel, big.

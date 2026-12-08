@@ -1,11 +1,12 @@
 // The whole display: header, board, HUD panel, cards, touch pad and boot
 // screen, all drawn into one canvas so the CRT pass covers every pixel.
 
-import { LEVELS } from './levels'
+import { LAWS, LEVELS } from './levels'
 import { ALERT, GLOW, ICE, VOID, theme, type Theme } from './palette'
 import { playerSpot, BOARD_PX, DISPLAY, MONO, brackets, clamp, fill, hideActors, label, panel, render, setTextBoost, tag, warning } from './render'
 import type { Game } from './sim'
-import { drawMarket } from './market'
+import { caughtFor, drawMarket } from './market'
+import { drawUpright, lawSprite } from './sprites'
 import type { Entry } from './leaderboard'
 
 const HUD = '"Chakra Petch", "Share Tech Mono", sans-serif'
@@ -227,6 +228,8 @@ export function drawScreen(ctx: CanvasRenderingContext2D, game: Game, view: View
 }
 
 const PHONE_H = 1190
+// landscape: wide enough for a 16:9 screen, with the board in the middle
+const WIDE = 1600
 
 export interface Layout {
   portrait: boolean
@@ -250,10 +253,10 @@ export function layoutFor(view: { width: number; height: number; touch: boolean 
   const portrait = view.width < view.height * 1.05
   // a phone held upright gets its own layout: big board, a short readable HUD
   const phone = portrait && view.touch
-  const W = portrait ? 800 : 1240
+  const W = portrait ? 800 : WIDE
   const H = phone ? PHONE_H : portrait ? 1190 : 890
   const s = Math.min(view.width / W, view.height / H) * (phone ? 0.98 : 0.94)
-  const board = phone ? { x: 20, y: 124, size: 760 } : portrait ? { x: 20, y: 138, size: 760 } : { x: 36, y: 104, size: 760 }
+  const board = phone ? { x: 20, y: 124, size: 760 } : portrait ? { x: 20, y: 138, size: 760 } : { x: (WIDE - 760) / 2, y: 104, size: 760 }
   return { portrait, phone, W, H, s, ox: (view.width - W * s) / 2, oy: (view.height - H * s) / 2, board }
 }
 
@@ -475,7 +478,7 @@ function drawCard(ctx: CanvasRenderingContext2D, frame: Frame, card: Card, th: T
   const buttons: Array<[HitId, string, string]> = pause
     ? [['action', 'RESUME', ICE], ['board', 'LEADERBOARD', GLOW], ['menu', 'MAIN MENU', GLOW]]
     : card.mode === 'lose'
-      ? [['finale', 'SEE THE ENDING', ICE], ['action', card.action.toUpperCase(), tone]]
+      ? [['finale', 'SEE THE ENDING', ICE], ['menu', 'MAIN MENU', tone]]
       : [['action', card.action.toUpperCase(), tone]]
   const bh = 52
   const gap = 12
@@ -529,11 +532,90 @@ function playing(game: Game): boolean {
 
 function drawLandscape(ctx: CanvasRenderingContext2D, game: Game, frame: Frame, th: Theme, W: number): void {
   drawHeader(ctx, game, frame, W, th, false)
-  drawField(ctx, game, frame, th, 36, 104)
-  const px = 836
+  const bx = (W - 760) / 2
+  const caught = game.mode === 'dying' || game.mode === 'lose'
+  // when caught, the popup carries the lose card's buttons
+  const fieldFrame: Frame = caught ? { ...frame, view: { ...frame.view, card: frame.view.card?.mode === 'lose' ? null : frame.view.card } } : frame
+  drawField(ctx, game, fieldFrame, th, bx, 104)
+  const px = bx + 760 + 28
   const lean = playing(game)
-  drawMarket(ctx, game, px, 96, W - 24 - px, lean ? 196 : 776, frame.view.time, { big: false, lean })
-  label(ctx, 'STICK MOVE \u00B7 RED SELECT \u00B7 BLUE MENU', 36 + 380, 884, 15, 'rgba(150, 214, 255, 0.3)')
+  drawMarket(ctx, game, px, 96, W - 24 - px, lean ? 196 : 776, frame.view.time, { big: false, lean, caught: false })
+  label(ctx, 'STICK MOVE \u00B7 RED SELECT \u00B7 BLUE MENU', bx + 380, 884, 15, 'rgba(150, 214, 255, 0.3)')
+  if (caught) drawCaughtPopup(ctx, game, frame, W, 890)
+}
+
+// Caught: everything dims, and the part of the resistance that got you takes
+// the middle of the screen. Nothing moves on until the player presses on.
+function drawCaughtPopup(ctx: CanvasRenderingContext2D, game: Game, frame: Frame, W: number, H: number): void {
+  const ghost = game.ghosts.find((g) => g.name === game.caughtName)
+  const law = ghost ? LAWS[ghost.law] : undefined
+  const ink = law?.color ?? ALERT
+  const lose = game.mode === 'lose'
+  const t = caughtFor(game)
+  const time = frame.view.time
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.66)'
+  ctx.fillRect(-W, -H, W * 3, H * 3)
+
+  const w = 860
+  const h = 470
+  const x = W / 2 - w / 2
+  const y = 104 + 380 - h / 2
+  panel(ctx, ALERT, x, y, w, h)
+  ctx.fillStyle = 'rgba(8, 0, 3, 0.9)'
+  ctx.fillRect(x + 1, y + 1, w - 2, h - 2)
+  fill(ctx, ALERT, x, y, 6, h)
+
+  // the ghost on the left, slamming in then bobbing
+  const gcx = x + 200
+  const slam = clamp(t / 0.25, 0, 1)
+  const size = 250 * (1 + (1 - slam) * (1 - slam) * 0.8)
+  const gy = y + h / 2 + Math.sin(time * 5) * 4
+  const glow = ctx.createRadialGradient(gcx, gy, size * 0.1, gcx, gy, size * 0.9)
+  glow.addColorStop(0, `${ink}66`)
+  glow.addColorStop(1, `${ink}00`)
+  ctx.fillStyle = glow
+  ctx.fillRect(gcx - size, gy - size, size * 2, size * 2)
+  const art = ghost ? lawSprite(ghost.law, 'body') : null
+  if (art) drawUpright(ctx, art, gcx, gy, size)
+  brackets(ctx, ALERT, gcx - 250 / 2 - 14, y + h / 2 - 250 / 2 - 14, 250 + 28, 250 + 28, 22, 2)
+
+  // the words on the right
+  const tx = x + 400
+  const tw = w - 400 - 44
+  tag(ctx, lose ? 'OUT OF LIVES' : 'STOPPED BY', tx + 90, y + 56, 22, 'rgba(1, 4, 11, 0.95)', ICE, ALERT)
+  ctx.font = `italic 900 46px ${DISPLAY}`
+  ctx.textAlign = 'left'
+  ctx.textBaseline = 'middle'
+  ctx.fillStyle = ink
+  ctx.fillText((law?.name ?? game.caughtName).toUpperCase(), tx, y + 116, tw)
+  ctx.font = `21px ${MONO}`
+  let ly = y + 162
+  for (const line of wrap(ctx, law?.about ?? '', tw)) {
+    label(ctx, line, tx, ly, 21, ICE, 'left')
+    ly += 28
+  }
+  const lives = Math.max(0, game.lives - 1)
+  const status = lose ? 'NO LIVES LEFT' : `${lives} ${lives === 1 ? 'LIFE' : 'LIVES'} LEFT THIS ERA`
+  label(ctx, status, tx, ly + 18, 22, GLOW, 'left')
+  for (let i = 0; i < 3; i++) {
+    ctx.globalAlpha = i < (lose ? 0 : lives) ? 1 : 0.2
+    ctx.fillStyle = '#7ff3e6'
+    ctx.beginPath()
+    ctx.arc(tx + 14 + i * 36, ly + 58, 12, 0.25 * Math.PI, 1.75 * Math.PI)
+    ctx.lineTo(tx + 14 + i * 36, ly + 58)
+    ctx.fill()
+  }
+  ctx.globalAlpha = 1
+
+  const bh = 56
+  const by = y + h - 44 - bh
+  if (lose) {
+    const bw = (tw - 14) / 2
+    button(ctx, frame, 'finale', 'SEE THE ENDING', tx, by, bw, bh, ICE, 18)
+    button(ctx, frame, 'menu', 'MAIN MENU', tx + bw + 14, by, bw, bh, ALERT, 18)
+  } else {
+    button(ctx, frame, 'action', 'CONTINUE \u25B8', tx, by, tw, bh, ICE, 22)
+  }
 }
 
 // Cards on a phone are drawn larger, around the board's centre. The frame is

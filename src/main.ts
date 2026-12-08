@@ -76,7 +76,7 @@ function navItems(): Hit[] {
 // Screens where the stick picks buttons instead of steering.
 function navigating(): boolean {
   if (menuOpen) return true
-  if (stage.kind === 'game') return booted && (game.mode === 'title' || game.mode === 'pause' || game.mode === 'lose' || game.mode === 'win')
+  if (stage.kind === 'game') return booted && (game.mode === 'title' || game.mode === 'pause' || game.mode === 'lose' || game.mode === 'win' || game.mode === 'dying')
   return stage.kind === 'board' || stage.kind === 'briefing' || stage.kind === 'ending' || stage.kind === 'news' || stage.kind === 'upgrade'
 }
 

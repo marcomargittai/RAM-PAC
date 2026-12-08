@@ -889,7 +889,10 @@ export function update(game: Game, dt: number, input: FrameInput): GameEvents {
   if (game.mode === 'dying') {
     game.modeTimer -= step
     stepFx(game, step)
-    if (game.modeTimer <= 0) {
+    // with a life to spare the game waits for CONTINUE, a breather
+    const waits = game.lives > 1
+    // CONTINUE counts once the catch has had a beat to land
+    if (waits ? input.start && game.modeTimer < CAUGHT_HOLD - 0.4 : game.modeTimer <= 0) {
       game.lives--
       if (game.lives <= 0) {
         game.mode = 'lose'
