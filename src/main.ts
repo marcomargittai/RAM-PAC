@@ -63,6 +63,7 @@ let hits: Hit[] = []
 // Arcade stick navigation: on any screen with buttons the stick moves a
 // highlight between them and SELECT presses the highlighted one.
 let padFocus = false
+let byDefault = false
 const NOT_NAVIGABLE = new Set<HitId>(['up', 'down', 'left', 'right', 'credit', 'home', 'mute', 'full', 'pause', 'name'])
 
 function navItems(): Hit[] {
@@ -156,6 +157,7 @@ function navigate(key: string): boolean {
   const next = at < 0 ? (step > 0 ? 0 : items.length - 1) : (at + step + items.length) % items.length
   hover = items[next]!.id
   padFocus = true
+  byDefault = false
   audio.play('click', 0.35)
   return true
 }
@@ -590,12 +592,22 @@ function showToast(text: string, seconds = 4): void {
 // exactly what the player sees (it never skips ahead past an unseen default).
 // Nothing is highlighted until the stick moves, so pressing a button at
 // random never does anything. A highlight whose button went away is dropped.
+// Something is always highlighted: the option most players want, so a single
+// press of SELECT goes on. The stick moves the highlight from there.
+const DEFAULT_FOCUS: HitId[] = ['resume', 'finale', 'action', 'yes', 'save', 'again', 'skip']
 function autoFocus(): void {
-  if (!padFocus || !hover) return
-  if (!navigating() || !navItems().some((h) => h.id === hover)) {
-    padFocus = false
-    hover = null
+  if (!navigating()) return
+  const items = navItems()
+  if (!items.length) return
+  // keep the player's own pick; a default one follows the best option as
+  // buttons appear (CONTINUE once an animation has finished, say)
+  if (hover && !byDefault && items.some((h) => h.id === hover)) {
+    padFocus = true
+    return
   }
+  byDefault = true
+  hover = (DEFAULT_FOCUS.map((id) => items.find((h) => h.id === id)).find(Boolean) ?? items[0]!).id
+  padFocus = true
 }
 
 function drawPadFocus(): void {
@@ -864,6 +876,7 @@ function listen(target: HTMLCanvasElement): void {
     if (event.pointerType === 'mouse' && swiping === -1) {
       hover = hitAt(event)
       padFocus = false
+      byDefault = false
     }
     if (swiping !== event.pointerId) return
     const dx = event.clientX - swipeX
