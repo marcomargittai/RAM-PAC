@@ -16,10 +16,10 @@ export interface LawDef {
 
 export const LAWS: LawDef[] = [
   { name: 'Data Watchdog', tag: 'FBI', color: '#c9a8ff', personality: 'chase', beaten: 'APPEALED', about: 'Privacy regulators. They block apps and hand out fines.' },
-  { name: 'Local Residents', tag: 'PROTEST', color: '#ff8c1a', personality: 'patrol', beaten: 'IGNORED', about: 'The people living next to your datacenters.' },
-  { name: 'Copyright Lawsuit', tag: 'LAWYER', color: '#c8ccd6', personality: 'ambush', beaten: 'SETTLED', about: 'Writers, artists and newspapers who want their job back.' },
+  { name: 'Local Residents', tag: 'PROTEST', color: '#c8ccd6', personality: 'patrol', beaten: 'IGNORED', about: 'The people living next to your datacenters.' },
+  { name: 'Copyright Lawsuit', tag: 'LAWYER', color: '#35c6f4', personality: 'ambush', beaten: 'SETTLED', about: 'Writers, artists and newspapers who want their job back.' },
   { name: 'AI Act', tag: 'AI ACT', color: '#f4f0e6', personality: 'flank', beaten: 'LOBBIED', about: 'Lawmakers writing rules for what AI may do.' },
-  { name: 'Datacenter Moratorium', tag: 'JUSTICE', color: '#35c6f4', personality: 'chase', beaten: 'LIFTED', about: 'Towns and grids that say: no more datacenters here.' },
+  { name: 'Datacenter Moratorium', tag: 'JUSTICE', color: '#ff8c1a', personality: 'chase', beaten: 'LIFTED', about: 'Towns and grids that say: no more datacenters here.' },
 ]
 
 export interface MiniSpawn {
