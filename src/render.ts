@@ -21,6 +21,19 @@ export function hideActors(hidden: boolean): void {
   actorsHidden = hidden
 }
 
+// While the player flies in from the briefing, the board leaves it out.
+let playerHidden = false
+export function hidePlayer(hidden: boolean): void {
+  playerHidden = hidden
+}
+
+// Where the player sits on the board, in board pixels, and how big it is drawn.
+export function playerSpot(game: Game): { x: number; y: number; size: number } {
+  const k = boardScale(game)
+  const pos = visual(game.player)
+  return { x: (pos.x * TILE + TILE / 2) * k, y: (pos.y * TILE + TILE / 2) * k, size: actorSize(game.levelIndex) * k }
+}
+
 export function tileSize(): number {
   return TILE
 }
@@ -440,6 +453,7 @@ function drawPacAt(ctx: CanvasRenderingContext2D, x: number, y: number, size: nu
 }
 
 function drawPlayer(ctx: CanvasRenderingContext2D, game: Game, tile: number, th: Theme): void {
+  if (playerHidden) return
   const pos = visual(game.player)
   const moving = game.mode === 'play' && game.player.speed > 0
   const open = moving ? game.time * 12 : 0
@@ -451,10 +465,6 @@ function drawPlayer(ctx: CanvasRenderingContext2D, game: Game, tile: number, th:
   brackets(ctx, game.surge > 0 ? th.line : ICE, x - lock, y - lock, lock * 2, lock * 2, 5, 1)
   ctx.globalAlpha = 1
   drawPacAt(ctx, x, y, size, game.player.dir, open)
-  if (game.mode === 'ready' || (game.mode === 'play' && game.intro > 0)) {
-    const bob = Math.round(Math.sin(game.time * 6) * 2)
-    tag(ctx, 'YOU \u00B7 INFINITE LABS', x + 2, y + size / 2 + 16 + bob, 18, 'rgba(1, 4, 11, 0.9)', ICE, ALERT)
-  }
 }
 
 // which way each consumer last faced, so walking up or down doesn't flip them

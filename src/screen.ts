@@ -3,7 +3,7 @@
 
 import { LEVELS } from './levels'
 import { ALERT, GLOW, ICE, VOID, theme, type Theme } from './palette'
-import { BOARD_PX, DISPLAY, MONO, brackets, clamp, fill, hideActors, label, panel, render, setTextBoost, tag, warning } from './render'
+import { playerSpot, BOARD_PX, DISPLAY, MONO, brackets, clamp, fill, hideActors, label, panel, render, setTextBoost, tag, warning } from './render'
 import type { Game } from './sim'
 import { drawMarket } from './market'
 import type { Entry } from './leaderboard'
@@ -11,6 +11,7 @@ import type { Entry } from './leaderboard'
 const HUD = '"Chakra Petch", "Share Tech Mono", sans-serif'
 
 export type HitId =
+  | `wheel${0 | 1 | 2 | 3 | 4}${'u' | 'd'}`
   | 'pause'
   | 'mute'
   | 'full'
@@ -236,6 +237,13 @@ export interface Layout {
   ox: number
   oy: number
   board: { x: number; y: number; size: number }
+}
+
+// The player's position and size on the real screen, for the briefing's fly-in.
+export function playerOnScreen(game: Game, view: { width: number; height: number; touch: boolean }): { x: number; y: number; size: number } {
+  const lay = layoutFor(view)
+  const p = playerSpot(game)
+  return { x: lay.ox + (lay.board.x + p.x) * lay.s, y: lay.oy + (lay.board.y + p.y) * lay.s, size: p.size * lay.s }
 }
 
 export function layoutFor(view: { width: number; height: number; touch: boolean }): Layout {

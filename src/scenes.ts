@@ -3,8 +3,8 @@
 
 import { countdown, type Entry } from './leaderboard'
 import { ALERT, FRIGHT, GLOW, ICE, VOID, theme } from './palette'
-import { MONO, brackets, fill, label, panel, tag } from './render'
-import { button, drawBackdrop, hit, logo, text, type Frame, type Hit, type View } from './screen'
+import { brackets, fill, label, panel, tag } from './render'
+import { button, drawBackdrop, hit, logo, text, type Frame, type Hit, type HitId, type View } from './screen'
 import { drawFacing, drawUpright, lawSprite, miniFrame, pacFrame, ramSprite } from './sprites'
 import { LEVELS } from './levels'
 import { valuation } from './sim'
@@ -17,13 +17,13 @@ export function frameFor(ctx: CanvasRenderingContext2D, view: View, W: number, H
   return frame
 }
 
-export function drawEntry(ctx: CanvasRenderingContext2D, view: View, data: { score: number; level: number; escaped: boolean; name: string; focused: boolean }): Hit[] {
+export function drawEntry(ctx: CanvasRenderingContext2D, view: View, data: { score: number; level: number; escaped: boolean; wheels: number[]; slot: number; alphabet: string }): Hit[] {
   ctx.save()
   fill(ctx, VOID, 0, 0, view.width, view.height)
   drawBackdrop(ctx, view, theme(false, 1))
   const narrow = view.width < view.height
   const W = narrow ? 640 : 900
-  const H = narrow ? 900 : 760
+  const H = narrow ? 900 : 820
   const frame = frameFor(ctx, view, W, H)
   const tone = data.escaped ? ALERT : GLOW
   const x = 60
@@ -36,26 +36,92 @@ export function drawEntry(ctx: CanvasRenderingContext2D, view: View, data: { sco
   label(ctx, `<<< ${valuation(data.score)} >>>`, W / 2, 300, 64, ICE)
   label(ctx, data.escaped ? 'ALL THREE ERAS // NO ONE STOPPED YOU' : `STOPPED IN ERA ${data.level + 1} // ${(LEVELS[data.level]?.years ?? '').trim()}`, W / 2, 352, narrow ? 26 : 24, tone)
 
-  label(ctx, narrow ? 'SIGN THE BOOKS: YOUR NAME' : 'SIGN THE BOOKS — ENTER YOUR NAME', W / 2, 420, narrow ? 30 : 24, GLOW)
-  const bw = narrow ? 480 : 520
-  const bx = W / 2 - bw / 2
-  const by = 445
-  ctx.fillStyle = 'rgba(150, 214, 255, 0.08)'
-  ctx.fillRect(bx, by, bw, 76)
-  ctx.strokeStyle = data.focused ? ICE : GLOW
-  ctx.lineWidth = data.focused ? 2 : 1
-  ctx.strokeRect(bx + 1, by + 1, bw - 2, 74)
-  const name = data.name || (data.focused ? '' : 'TAP TO TYPE')
-  label(ctx, name, W / 2, by + 40, 52, data.name ? ICE : 'rgba(226, 245, 255, 0.35)')
-  if (data.focused && Math.floor(view.time * 2.5) % 2 === 0) {
-    ctx.font = `52px ${MONO}`
-    fill(ctx, ICE, W / 2 + ctx.measureText(data.name).width / 2 + 4, by + 18, 22, 44)
+  label(ctx, 'SIGN THE BOOKS: PICK YOUR NAME', W / 2, 404, narrow ? 28 : 24, GLOW)
+  // five letter wheels, like an arcade cabinet: up and down turn a wheel,
+  // left and right move between them
+  const n = data.wheels.length
+  const cw = narrow ? 86 : 84
+  const gap = 14
+  const left = W / 2 - (n * cw + (n - 1) * gap) / 2
+  const wy = 448
+  const wh = 100
+  const pulse = 0.55 + 0.45 * Math.sin(view.time * 6)
+  for (let i = 0; i < n; i++) {
+    const cx = left + i * (cw + gap)
+    const on = data.slot === i
+    ctx.fillStyle = on ? 'rgba(150, 214, 255, 0.16)' : 'rgba(150, 214, 255, 0.06)'
+    ctx.fillRect(cx, wy, cw, wh)
+    ctx.strokeStyle = on ? ICE : GLOW
+    ctx.lineWidth = on ? 2 : 1
+    ctx.strokeRect(cx + 1, wy + 1, cw - 2, wh - 2)
+    // the letters either side of this one, as on a drum
+    const ch = (k: number) => data.alphabet[(data.wheels[i]! + k + data.alphabet.length) % data.alphabet.length]!
+    label(ctx, ch(1) === ' ' ? '\u00B7' : ch(1), cx + cw / 2, wy + 16, 18, 'rgba(150, 214, 255, 0.3)')
+    label(ctx, ch(0) === ' ' ? '_' : ch(0), cx + cw / 2, wy + wh / 2 + 2, 56, on ? ICE : 'rgba(226, 245, 255, 0.8)')
+    label(ctx, ch(-1) === ' ' ? '\u00B7' : ch(-1), cx + cw / 2, wy + wh - 14, 18, 'rgba(150, 214, 255, 0.3)')
+    if (on) {
+      ctx.save()
+      ctx.globalAlpha = 0.6 + 0.4 * pulse
+      triangle(ctx, cx + cw / 2, wy - 16, 12, -1, ALERT)
+      triangle(ctx, cx + cw / 2, wy + wh + 16, 12, 1, ALERT)
+      ctx.strokeStyle = '#ff3fd2'
+      ctx.lineWidth = 3
+      ctx.strokeRect(cx - 5, wy - 5, cw + 10, wh + 10)
+      ctx.restore()
+    }
+    hit(frame, `wheel${i}u` as HitId, cx, wy - 30, cw, wh / 2 + 30)
+    hit(frame, `wheel${i}d` as HitId, cx, wy + wh / 2, cw, wh / 2 + 30)
   }
-  hit(frame, 'name', bx, by, bw, 76)
-  button(ctx, frame, 'save', 'SAVE RECORD', W / 2 - 170, 560, 340, narrow ? 80 : 56, tone, narrow ? 24 : 18)
-  button(ctx, frame, 'skip', 'DON’T SAVE', W / 2 - 120, narrow ? 670 : 640, 240, narrow ? 64 : 40, 'rgba(150, 214, 255, 0.6)', narrow ? 18 : 12)
+  label(ctx, 'STICK \u25B2\u25BC LETTER \u00B7 \u25C0\u25B6 MOVE \u00B7 RED NEXT', W / 2, 600, narrow ? 20 : 16, 'rgba(150, 214, 255, 0.6)')
+  const sy = 630
+  const sh = narrow ? 80 : 56
+  const ky = narrow ? 730 : 704
+  const kh = narrow ? 64 : 44
+  button(ctx, frame, 'save', 'SAVE RECORD', W / 2 - 170, sy, 340, sh, tone, narrow ? 24 : 18)
+  button(ctx, frame, 'skip', 'DON\u2019T SAVE', W / 2 - 120, ky, 240, kh, 'rgba(150, 214, 255, 0.6)', narrow ? 18 : 13)
+  const ring = data.slot === n ? { x: W / 2 - 170, y: sy, w: 340, h: sh } : data.slot === n + 1 ? { x: W / 2 - 120, y: ky, w: 240, h: kh } : null
+  if (ring) {
+    ctx.save()
+    ctx.globalAlpha = 0.6 + 0.4 * pulse
+    ctx.strokeStyle = '#ff3fd2'
+    ctx.lineWidth = 4
+    ctx.strokeRect(ring.x - 6, ring.y - 6, ring.w + 12, ring.h + 12)
+    ctx.restore()
+    redButton(ctx, ring.x + ring.w + 34, ring.y + ring.h / 2, Math.min(20, ring.h * 0.4))
+  }
   ctx.restore()
   return frame.hits
+}
+
+function triangle(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, dir: 1 | -1, color: string): void {
+  ctx.fillStyle = color
+  ctx.beginPath()
+  ctx.moveTo(x, y + dir * r * 0.6)
+  ctx.lineTo(x - r, y - dir * r * 0.6)
+  ctx.lineTo(x + r, y - dir * r * 0.6)
+  ctx.closePath()
+  ctx.fill()
+}
+
+// The cabinet's red SELECT button, shown beside what it would press.
+function redButton(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+  ctx.save()
+  ctx.shadowColor = '#ff2a3a'
+  ctx.shadowBlur = r
+  ctx.fillStyle = '#0b0b0e'
+  ctx.beginPath()
+  ctx.arc(x, y, r, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.shadowBlur = 0
+  ctx.fillStyle = '#ff2a3a'
+  ctx.beginPath()
+  ctx.arc(x, y, r * 0.78, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.45)'
+  ctx.beginPath()
+  ctx.arc(x - r * 0.25, y - r * 0.28, r * 0.24, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.restore()
 }
 
 export interface BoardView {
@@ -197,7 +263,14 @@ function briefHalo(ctx: CanvasRenderingContext2D, x: number, y: number, r: numbe
   ctx.fillRect(x - r, y - r, r * 2, r * 2)
 }
 
-export function drawBriefing(ctx: CanvasRenderingContext2D, view: View): Hit[] {
+// Where the briefing last drew the player's Pac-Man, in screen pixels, so
+// START can fly it down onto the board.
+let briefPac = { x: 0, y: 0, size: 0 }
+export function lastBriefPac(): { x: number; y: number; size: number } {
+  return briefPac
+}
+
+export function drawBriefing(ctx: CanvasRenderingContext2D, view: View, leaving = false): Hit[] {
   ctx.save()
   fill(ctx, VOID, 0, 0, view.width, view.height)
   drawBackdrop(ctx, view, theme(false, 0))
@@ -246,8 +319,9 @@ export function drawBriefing(ctx: CanvasRenderingContext2D, view: View): Hit[] {
     const px = a.x + a.w * 0.3 + Math.sin(t * 2) * 6
     briefFeed(ctx, a, cy, px + pacBody * 0.3, 2.2, 66, t, 120)
     briefHalo(ctx, px, cy, pacBody * 2)
+    briefPac = { x: frame.ox + px * frame.s, y: frame.oy + cy * frame.s, size: pacSize * frame.s }
     const art = pacFrame(t * 10)
-    if (art) drawFacing(ctx, art, px, cy, pacSize, 'right', 'right')
+    if (art && !leaving) drawFacing(ctx, art, px, cy, pacSize, 'right', 'right')
   })
 
   briefCard(ctx, ram, '#7fd18b', 'RAM', 'eat it all', big, small, (a) => {

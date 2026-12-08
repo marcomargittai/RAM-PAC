@@ -3,15 +3,15 @@ import { createCrt, curve, type Crt } from './crt'
 import { Ending } from './ending'
 import { Finale } from './finale'
 import { theme } from './palette'
-import { boardScale, tileSize } from './render'
+import { boardScale, hidePlayer, tileSize } from './render'
 import { INTERLUDE_1, INTERLUDE_2, PROLOGUE, type NewsBeat } from './headlines'
 import { cleanName, loadBoard, safeName, saveRecord, thisWeek, type Entry } from './leaderboard'
 import { LEVELS } from './levels'
 import { NewsPlayer, drawNews } from './news'
-import { drawBriefing, drawEntry, drawLeaderboard } from './scenes'
-import { BOOT_SECONDS, DEV, drawBackdrop, drawScreen, layoutFor, snapshot, type Card, type Hit, type HitId, type View } from './screen'
+import { drawBriefing, drawEntry, drawLeaderboard, lastBriefPac } from './scenes'
+import { BOOT_SECONDS, DEV, drawBackdrop, drawScreen, layoutFor, playerOnScreen, snapshot, type Card, type Hit, type HitId, type View } from './screen'
 import { createGame, startRun, update, visual, type Dir, type Game } from './sim'
-import { setPacForm } from './sprites'
+import { drawFacing, pacFrame, setPacForm } from './sprites'
 import { Upgrade } from './upgrade'
 import { drawTitle } from './title'
 import './style.css'
@@ -77,7 +77,7 @@ function navItems(): Hit[] {
 function navigating(): boolean {
   if (menuOpen) return true
   if (stage.kind === 'game') return booted && (game.mode === 'title' || game.mode === 'pause' || game.mode === 'lose' || game.mode === 'win')
-  return stage.kind === 'board' || stage.kind === 'briefing' || stage.kind === 'ending' || stage.kind === 'entry' || stage.kind === 'news' || stage.kind === 'upgrade'
+  return stage.kind === 'board' || stage.kind === 'briefing' || stage.kind === 'ending' || stage.kind === 'news' || stage.kind === 'upgrade'
 }
 
 // The cabinet's rule: the red button (SELECT) only ever presses the button the
@@ -215,7 +215,92 @@ let told = new Set<number>()
 let grown = 0
 let glitchPulse = 0
 let entryName = ''
-let nameFocused = false
+// The name is picked on five letter wheels, arcade style. Slots 0-4 are the
+// wheels, 5 is SAVE RECORD and 6 is DON'T SAVE.
+const WHEEL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 '
+const NAME_LEN = 5
+let wheels: number[] = Array(NAME_LEN).fill(0)
+let slot = 0
+// START on the briefing: the briefing fades and its Pac-Man flies down to
+// where the player starts, so it is clear which one is you.
+const FLY_MS = 1100
+let flyIn: { x: number; y: number; size: number; at: number } | null = null
+
+function drawFlyIn(view: View, now: number): void {
+  if (!flyIn) return
+  const p = (now - flyIn.at) / FLY_MS
+  if (p >= 1 || stage.kind !== 'game') {
+    flyIn = null
+    hidePlayer(false)
+    return
+  }
+  hidePlayer(true)
+  // the briefing fades away over the first third, its Pac-Man already in flight
+  const fade = 1 - Math.min(1, p / 0.35)
+  if (fade > 0) {
+    ctx.save()
+    ctx.globalAlpha = fade
+    drawBriefing(ctx, view, true)
+    ctx.restore()
+  }
+  const to = playerOnScreen(game, view)
+  const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2
+  // a little arc on the way down
+  const x = flyIn.x + (to.x - flyIn.x) * e
+  const y = flyIn.y + (to.y - flyIn.y) * e - Math.sin(Math.PI * e) * 60
+  const size = flyIn.size + (to.size - flyIn.size) * e
+  const art = pacFrame(now / 100)
+  if (!art) return
+  ctx.save()
+  ctx.shadowColor = '#7ff3e6'
+  ctx.shadowBlur = 24 * (1 - e) + 8
+  drawFacing(ctx, art, x, y, size, x <= to.x ? 'right' : 'left', 'right')
+  ctx.restore()
+}
+
+let wheelHold: { key: string; next: number } | null = null
+
+function wheelName(): string {
+  return wheels.map((i) => WHEEL[i]).join('').trim()
+}
+
+function turnWheel(i: number, step: number): void {
+  wheels[i] = (wheels[i]! + step + WHEEL.length) % WHEEL.length
+  slot = i
+  audio.play('click', 0.35)
+}
+
+// Stick and red button on the name screen. Returns true when it used the key.
+function entryKey(key: string): boolean {
+  const last = NAME_LEN + 1
+  if (key === 'ArrowLeft') slot = slot > NAME_LEN ? NAME_LEN - 1 : (slot + last) % (last + 1)
+  else if (key === 'ArrowRight') slot = slot >= NAME_LEN ? 0 : slot + 1
+  else if (key === 'ArrowUp') {
+    if (slot < NAME_LEN) {
+      turnWheel(slot, 1)
+      return true
+    }
+    slot = slot === last ? NAME_LEN : NAME_LEN - 1
+  } else if (key === 'ArrowDown') {
+    if (slot < NAME_LEN) {
+      turnWheel(slot, -1)
+      return true
+    }
+    slot = last
+  } else if (key === 'Enter' || key === ' ') {
+    if (slot < NAME_LEN) slot++
+    else {
+      saveEntry(slot === last)
+      return true
+    }
+  } else if (key === 'Backspace') slot = Math.max(0, Math.min(slot, NAME_LEN) - 1)
+  else if (key.length === 1 && WHEEL.includes(key.toUpperCase()) && slot < NAME_LEN) {
+    wheels[slot] = WHEEL.indexOf(key.toUpperCase())
+    slot++
+  } else return false
+  audio.play('click', 0.35)
+  return true
+}
 let lastMode = game.mode
 let fullscreenTried = false
 
@@ -388,9 +473,12 @@ function endAfterLoss(): void {
 }
 
 function openEntry(escaped: boolean, level: number): void {
-  entryName = cleanName(nameInput.value)
+  // start from the last name used here, else AAAAA
+  const last = entryName.padEnd(NAME_LEN, ' ').slice(0, NAME_LEN)
+  wheels = [...last].map((c) => Math.max(0, WHEEL.indexOf(c)))
+  if (!entryName) wheels.fill(0)
+  slot = 0
   stage = { kind: 'entry', escaped, level }
-  focusName()
 }
 
 // A letter typed while the name field is not focused would be lost, so it is
@@ -411,7 +499,7 @@ function saveEntry(skip: boolean): void {
   let mine: Entry | null = null
   if (!skip) {
     mine = {
-      name: safeName(cleanName(entryName)) || 'ANON',
+      name: safeName(cleanName(entryName = wheelName())) || 'ANON',
       score: game.score,
       level: stage.level,
       escaped: stage.escaped,
@@ -420,7 +508,6 @@ function saveEntry(skip: boolean): void {
     keep(mine)
   } else refreshBoard()
   nameInput.blur()
-  nameFocused = false
   stage = { kind: 'board', mine, from: 'run' }
 }
 
@@ -464,6 +551,9 @@ function pressStart(): void {
     return
   }
   if (stage.kind === 'briefing') {
+    // the Pac-Man on the YOU card shrinks down onto its spot on the board
+    flyIn = { ...lastBriefPac(), at: performance.now() }
+    hidePlayer(true)
     play()
     startEdge = true
     return
@@ -547,7 +637,8 @@ function press(id: HitId): void {
   else if (id === 'again') {
     if (stage.kind === 'board') leaveBoard()
     else runAgain()
-  } else if (id === 'name') focusName()
+  } else if (id.startsWith('wheel')) turnWheel(Number(id[5]), id.endsWith('u') ? 1 : -1)
+  else if (id === 'name') focusName()
 }
 
 function steer(dir: Dir): void {
@@ -564,12 +655,6 @@ function release(dir: Dir): void {
 nameInput.addEventListener('input', () => {
   entryName = cleanName(nameInput.value)
   if (nameInput.value !== entryName) nameInput.value = entryName
-})
-nameInput.addEventListener('focus', () => {
-  nameFocused = true
-})
-nameInput.addEventListener('blur', () => {
-  nameFocused = false
 })
 nameInput.addEventListener('keydown', (event) => {
   if (event.key === 'Enter') {
@@ -745,6 +830,14 @@ window.addEventListener('keydown', (event) => {
     if (!event.repeat && booted) openMenu()
     return
   }
+  if (stage.kind === 'entry' && !menuOpen) {
+    if (event.repeat && (event.key === 'Enter' || event.key === ' ')) return
+    if (entryKey(event.key)) {
+      event.preventDefault()
+      if (event.key === 'ArrowUp' || event.key === 'ArrowDown') wheelHold = { key: event.key, next: performance.now() + 380 }
+    }
+    return
+  }
   if (navigate(event.key)) {
     event.preventDefault()
     return
@@ -791,6 +884,7 @@ window.addEventListener('keydown', (event) => {
 allowMenuSetup(() => booted && stage.kind === 'game' && game.mode === 'title')
 
 window.addEventListener('keyup', (event) => {
+  if (wheelHold?.key === event.key) wheelHold = null
   const dir = KEY_DIRS[event.key]
   if (dir) release(dir)
 })
@@ -1076,7 +1170,12 @@ function frame(now: number): void {
   const v = currentView()
   if (stage.kind === 'news') hits = drawNews(ctx, v, stage.news)
   else if (stage.kind === 'entry') {
-    hits = drawEntry(ctx, v, { score: game.score, level: stage.level, escaped: stage.escaped, name: entryName, focused: nameFocused })
+    // holding the stick up or down keeps the wheel turning
+    if (wheelHold && now >= wheelHold.next && slot < NAME_LEN) {
+      turnWheel(slot, wheelHold.key === 'ArrowUp' ? 1 : -1)
+      wheelHold.next = now + 90
+    }
+    hits = drawEntry(ctx, v, { score: game.score, level: stage.level, escaped: stage.escaped, wheels, slot, alphabet: WHEEL })
   } else if (stage.kind === 'board') {
     hits = drawLeaderboard(ctx, v, { records, mine: stage.mine, global: false, online: false, loading: false, from: stage.from })
   } else if (stage.kind === 'briefing') hits = drawBriefing(ctx, v)
@@ -1087,6 +1186,7 @@ function frame(now: number): void {
   } else if (stage.kind === 'ending') hits = stage.ending.draw(ctx, v)
   else if (booted && game.mode === 'title') hits = drawTitle(ctx, v, 0)
   else hits = drawScreen(ctx, game, v)
+  drawFlyIn(v, now)
   if (menuOpen) {
     drawMenu(v)
     hits = menuHits
