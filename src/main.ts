@@ -68,8 +68,10 @@ const NOT_NAVIGABLE = new Set<HitId>(['up', 'down', 'left', 'right', 'credit', '
 
 function navItems(): Hit[] {
   const seen = new Set<HitId>()
+  // during a board, SKIP is the test link's SKIP LEVEL: never a choice for the stick
+  const skipHidden = stage.kind === 'game' && !menuOpen
   return hits
-    .filter((h) => !NOT_NAVIGABLE.has(h.id) && !seen.has(h.id) && seen.add(h.id))
+    .filter((h) => !NOT_NAVIGABLE.has(h.id) && !(skipHidden && h.id === 'skip') && !seen.has(h.id) && seen.add(h.id))
     .sort((a, b) => (Math.abs(a.y - b.y) > 8 ? a.y - b.y : a.x - b.x))
 }
 
@@ -680,7 +682,15 @@ function showToast(text: string, seconds = 4): void {
 // Something is always highlighted: the option most players want, so a single
 // press of SELECT goes on. The stick moves the highlight from there.
 const DEFAULT_FOCUS: HitId[] = ['resume', 'finale', 'action', 'yes', 'save', 'again', 'skip']
+let focusScreen = ''
 function autoFocus(): void {
+  // a new screen starts from its own best option, not the last one picked
+  const screen = `${stage.kind}:${game.mode}:${menuOpen}`
+  if (screen !== focusScreen) {
+    focusScreen = screen
+    if (padFocus || byDefault) hover = null
+    byDefault = true
+  }
   if (!navigating()) return
   const items = navItems()
   if (!items.length) return

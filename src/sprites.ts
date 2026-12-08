@@ -161,7 +161,7 @@ function ghostSet(source: CanvasImageSource, tint: string | null, color: string)
 // Alexandra's ghosts (team OneDrive, Art): the purple ghost in a suit for the
 // FBI (the detective is out), a protester, a lawyer, the AI Act on a scroll
 // and the judge (JUSTICE).
-const LAW_FILES = ['final-ghost1b.png', 'final-ghost2.png', 'final-ghost1.png', 'final-ghost4.png', 'final-ghost3.png']
+const LAW_FILES = ['final-ghost1b.png', 'final-ghost2.png', 'final-ghost5.png', 'final-ghost4.png', 'final-ghost3.png']
 // The consumers, from the booklet: a laptop whose lid goes open, half, shut, half (Alexandra's 4 fps loop).
 const MINI_FILES = ['consumer-open.png', 'consumer-half.png', 'consumer-closed.png']
 
