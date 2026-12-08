@@ -407,11 +407,11 @@ export function drawNews(ctx: CanvasRenderingContext2D, view: View, news: NewsPl
   if (step.kind === 'card') drawFeed(ctx, news, step, feedX, feedW, feedTop, feedBottom, portrait)
   else if (step.kind === 'quote' || step.kind === 'outro') drawClose(ctx, news, feedX, feedW, feedTop, feedBottom, portrait)
 
-  const touch = view.touch
-  const fs = portrait ? 28 : 20
-  label(ctx, touch ? 'TAP ▸ CONTINUE' : 'SELECT ▸ CONTINUE', 40, footY - (portrait ? 10 : 0), fs, 'rgba(150, 214, 255, 0.55)', 'left')
   const bw = portrait ? 200 : 130
   const bh = portrait ? 64 : 40
+  // the stick highlights a button and SELECT presses it, so continuing is a button too
+  const cw = portrait ? 260 : 170
+  button(ctx, frame, 'action', 'CONTINUE ▸', 40, footY - bh / 2 - (portrait ? 10 : 0), cw, bh, ICE, portrait ? 22 : 15)
   button(ctx, frame, 'skip', 'SKIP ▸▸', W - 40 - bw, footY - bh / 2 - (portrait ? 10 : 0), bw, bh, GLOW, portrait ? 20 : 13)
   ctx.restore()
   return frame.hits

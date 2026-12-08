@@ -396,7 +396,12 @@ export class Ending {
     ctx.save()
     ctx.textBaseline = 'middle'
     let hits: Hit[] = []
-    if (this.phase === 'timeline') this.drawTimeline(ctx, W, H, view)
+    if (this.phase === 'timeline') {
+      this.tlButton = null
+      this.drawTimeline(ctx, W, H, view)
+      const tb = this.tlButton as Rect | null
+      if (tb) hits = [{ id: 'action', ...tb }]
+    }
     else if (this.phase === 'seizure') hits = this.drawSeizure(ctx, W, H, view)
     else if (this.phase === 'cost') hits = this.drawCost(ctx, W, H, view)
     else hits = this.drawScore(ctx, W, H, view)
@@ -424,10 +429,8 @@ export class Ending {
     ctx.stroke()
   }
 
-  private prompt(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, view: View, text = 'CONTINUE'): void {
-    if (Math.floor(view.time * 2) % 2 === 0) return
-    write(ctx, `${view.touch ? 'TAP' : 'PRESS SELECT'} TO ${text}`, x, y, mono(size), GLOW, 'center', 2)
-  }
+  // the timeline's CONTINUE button, once every year is on screen
+  private tlButton: Rect | null = null
 
   private share(): number {
     const you = Math.max(0, this.stats.ramYou)
@@ -584,7 +587,11 @@ export class Ending {
     ctx.fillStyle = bot
     ctx.fillRect(0, H - fadeH, W, fadeH)
     if (this.shown >= this.items.length && this.t - this.lastShownAt > 0.6) {
-      this.prompt(ctx, W / 2, H - Math.max(22, 26 * s), Math.max(18, 24 * s), view)
+      const bw = Math.max(200, 240 * s)
+      const bh = Math.max(44, 50 * s)
+      const b = { x: W / 2 - bw / 2, y: H - Math.max(26, 30 * s) - bh, w: bw, h: bh }
+      this.button(ctx, b, 'CONTINUE ▸', Math.max(16, 20 * s), view.hover === 'action', GLOW)
+      this.tlButton = b
     }
   }
 
@@ -932,9 +939,6 @@ export class Ending {
       ctx.globalAlpha = ba
       this.button(ctx, b, 'CONTINUE ▸', L.buttonSize, view.hover === 'action', GLOW)
       if (t >= C_READY) hits = [{ id: 'action', ...this.toScreen(f, b) }]
-    } else if (t > 1.6 && !view.touch && Math.floor(view.time * 2) % 2 === 1) {
-      ctx.globalAlpha = 0.6
-      write(ctx, 'SELECT ▸▸', L.dw, L.dh - 4, mono(L.smallSize), FAINT, 'right', 2)
     }
     ctx.restore()
     ctx.globalAlpha = 1
@@ -1087,7 +1091,6 @@ export class Ending {
       this.button(ctx, button, 'PLAY AGAIN', 24 * k, view.hover === 'again', ALERT)
       if (t >= S_READY) {
         hits = [{ id: 'again', ...this.toScreen(f, button) }]
-        if (!view.touch) write(ctx, 'OR PRESS SELECT', dw / 2, button.y + button.h + 18 * k, mono(17 * k), FAINT, 'center', 2)
       }
     }
     ctx.restore()

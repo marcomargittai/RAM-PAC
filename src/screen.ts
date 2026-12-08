@@ -31,6 +31,7 @@ export type HitId =
   | 'again'
   | 'name'
   | 'finale'
+  | 'resume'
 
 export interface Hit {
   id: HitId
@@ -382,52 +383,69 @@ function drawField(ctx: CanvasRenderingContext2D, game: Game, frame: Frame, th: 
   if (view.card) drawCard(ctx, frame, view.card, th, x, y, size)
 }
 
-// A keycap with a label, lit when its turn comes in the little animation.
-function keycap(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, text: string, lit: boolean): void {
-  ctx.fillStyle = lit ? ICE : 'rgba(1, 4, 11, 0.9)'
-  ctx.fillRect(x, y, s, s)
-  ctx.strokeStyle = ICE
-  ctx.lineWidth = 2
-  ctx.strokeRect(x + 1, y + 1, s - 2, s - 2)
-  fill(ctx, lit ? 'rgba(1, 4, 11, 0.25)' : 'rgba(150, 214, 255, 0.25)', x + 3, y + s - 6, s - 6, 3)
-  label(ctx, text, x + s / 2, y + s / 2 - 1, s * 0.55, lit ? VOID : ICE)
-}
-
-// On a computer: the arrow keys and WASD, lighting up in turn, until the
-// player first moves.
+// On the arcade cabinet: the controller, until the player first moves.
 function drawKeysHint(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, time: number): void {
-  // at the top of the board: the player starts lower down, and the era box
-  // sits just under this
+  // the arcade controller: red ball stick, red SELECT button, blue MENU button
   const w = 620
   const h = 214
   const left = x + size / 2 - w / 2
   const top = y + 12
-  ctx.fillStyle = 'rgba(1, 4, 11, 0.88)'
+  ctx.fillStyle = 'rgba(1, 4, 11, 0.9)'
   ctx.fillRect(left, top, w, h)
   ctx.strokeStyle = 'rgba(150, 214, 255, 0.55)'
   ctx.lineWidth = 2
   ctx.strokeRect(left + 1, top + 1, w - 2, h - 2)
   fill(ctx, ALERT, left, top, 6, h)
-  label(ctx, 'HOW TO MOVE', x + size / 2, top + 26, 28, ALERT)
-  const order = ['up', 'left', 'down', 'right']
-  const on = order[Math.floor(time * 2.2) % 4]
-  const s = 50
-  const g = 7
-  // arrows on the left, WASD on the right, both as an inverted T
-  const groups: Array<{ cx: number; keys: [string, string, string, string] }> = [
-    { cx: left + w * 0.3, keys: ['\u2191', '\u2190', '\u2193', '\u2192'] },
-    { cx: left + w * 0.7, keys: ['W', 'A', 'S', 'D'] },
-  ]
-  const ky = top + 50
-  for (const grp of groups) {
-    const [u, l, d, r] = grp.keys
-    keycap(ctx, grp.cx - s / 2, ky, s, u, on === 'up')
-    keycap(ctx, grp.cx - s / 2 - s - g, ky + s + g, s, l, on === 'left')
-    keycap(ctx, grp.cx - s / 2, ky + s + g, s, d, on === 'down')
-    keycap(ctx, grp.cx + s / 2 + g, ky + s + g, s, r, on === 'right')
-  }
-  label(ctx, 'OR', left + w / 2, ky + s + g / 2, 24, GLOW)
+  label(ctx, 'THE CONTROLS', x + size / 2, top + 26, 28, ALERT)
+  // the box
+  const bx = left + 40
+  const by = top + 50
+  const bw = w - 80
+  const bh = 110
+  ctx.fillStyle = '#0b0b0e'
+  ctx.fillRect(bx, by, bw, bh)
+  ctx.strokeStyle = '#2a2a33'
+  ctx.strokeRect(bx + 1, by + 1, bw - 2, bh - 2)
+  // stick, tilting round the four ways
+  const dirs: Array<[number, number]> = [[0, -1], [-1, 0], [0, 1], [1, 0]]
+  const [dx, dy] = dirs[Math.floor(time * 2.2) % 4]
+  const sx = bx + 90
+  const sy = by + bh / 2 + 8
+  ctx.fillStyle = '#1c1c22'
+  ctx.beginPath()
+  ctx.arc(sx, sy, 22, 0, Math.PI * 2)
+  ctx.fill()
+  const tx = sx + dx * 18
+  const ty = sy - 26 + dy * 10
+  ctx.strokeStyle = '#c8c8d0'
+  ctx.lineWidth = 6
+  ctx.beginPath()
+  ctx.moveTo(sx, sy)
+  ctx.lineTo(tx, ty)
+  ctx.stroke()
+  ball(ctx, tx, ty, 17, '#ff2a3a')
+  label(ctx, 'MOVE', sx + 70, by + bh / 2, 22, GLOW)
+  // buttons
+  const pressA = Math.floor(time * 1.1) % 2 === 0
+  const rx = bx + bw - 180
+  const ry = by + bh / 2 - 12
+  ball(ctx, rx, ry + (pressA ? 2 : 0), 20, '#ff2a3a')
+  label(ctx, 'SELECT', rx, ry + 40, 18, '#ff8a92')
+  const ux = bx + bw - 70
+  ball(ctx, ux, ry + (pressA ? 0 : 2), 20, '#2a5bff')
+  label(ctx, 'MENU', ux, ry + 40, 18, '#8fb0ff')
   label(ctx, 'eat all the RAM \u00B7 avoid the resistance', x + size / 2, top + h - 20, 22, GLOW)
+}
+
+function ball(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string): void {
+  ctx.fillStyle = color
+  ctx.beginPath()
+  ctx.arc(x, y, r, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.45)'
+  ctx.beginPath()
+  ctx.arc(x - r * 0.35, y - r * 0.35, r * 0.3, 0, Math.PI * 2)
+  ctx.fill()
 }
 
 function drawCard(ctx: CanvasRenderingContext2D, frame: Frame, card: Card, th: Theme, bx: number, by: number, size: number, backdrop = true): void {
@@ -507,7 +525,7 @@ function drawLandscape(ctx: CanvasRenderingContext2D, game: Game, frame: Frame, 
   const px = 836
   const lean = playing(game)
   drawMarket(ctx, game, px, 96, W - 24 - px, lean ? 196 : 776, frame.view.time, { big: false, lean })
-  label(ctx, 'STICK MOVE \u00B7 SELECT CONFIRM \u00B7 MENU PAUSE \u00B7 M MUTE', 36 + 380, 884, 15, 'rgba(150, 214, 255, 0.3)')
+  label(ctx, 'STICK MOVE \u00B7 RED SELECT \u00B7 BLUE MENU', 36 + 380, 884, 15, 'rgba(150, 214, 255, 0.3)')
 }
 
 // Cards on a phone are drawn larger, around the board's centre. The frame is

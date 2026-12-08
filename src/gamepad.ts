@@ -164,11 +164,12 @@ function poll(): void {
     since.delete(id)
     const began = onTitle.delete(id)
     const i = Number(id.split(':')[1])
-    // MENU has no job on the title screen, so any tap starts: a cabinet wired
-    // the other way round can always get going
+    // a short tap on the title: SELECT presses the highlighted option, MENU
+    // does nothing there
     if (began && setup && now - t < HOLD_TO_SET && !Number.isNaN(i)) {
-      send('keydown', 'Enter')
-      send('keyup', 'Enter')
+      const key = i === menuButton ? 'Escape' : 'Enter'
+      send('keydown', key)
+      send('keyup', key)
     }
   }
   if (dir !== held) {

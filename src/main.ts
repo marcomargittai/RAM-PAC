@@ -15,7 +15,7 @@ import { setPacForm } from './sprites'
 import { Upgrade } from './upgrade'
 import { drawTitle } from './title'
 import './style.css'
-import { allowMenuSetup, padSeen } from './gamepad'
+import { allowMenuSetup } from './gamepad'
 
 type Stage =
   | { kind: 'game' }
@@ -74,8 +74,76 @@ function navItems(): Hit[] {
 
 // Screens where the stick picks buttons instead of steering.
 function navigating(): boolean {
+  if (menuOpen) return true
   if (stage.kind === 'game') return booted && (game.mode === 'title' || game.mode === 'pause' || game.mode === 'lose' || game.mode === 'win')
-  return stage.kind === 'board' || stage.kind === 'briefing' || stage.kind === 'ending' || stage.kind === 'entry'
+  return stage.kind === 'board' || stage.kind === 'briefing' || stage.kind === 'ending' || stage.kind === 'entry' || stage.kind === 'news' || stage.kind === 'upgrade'
+}
+
+// The cabinet's rule: the red button (SELECT) only ever presses the button the
+// stick has highlighted, and the blue button (MENU) only ever opens the menu.
+// Outside a board (where the pause card is the menu) MENU opens this small one.
+let menuOpen = false
+let menuHits: Hit[] = []
+
+function openMenu(): void {
+  if (stage.kind === 'game') {
+    if (game.mode === 'play' || game.mode === 'ready' || game.mode === 'pause') pressPause()
+    return
+  }
+  menuOpen = !menuOpen
+  hover = null
+  padFocus = false
+  audio.play('click', 0.4)
+}
+
+function goToTitle(): void {
+  menuOpen = false
+  if (stage.kind === 'ending') {
+    finishEnding()
+    return
+  }
+  stage = { kind: 'game' }
+  runAgain()
+}
+
+function drawMenu(view: View): void {
+  ctx.save()
+  ctx.fillStyle = 'rgba(1, 4, 11, 0.82)'
+  ctx.fillRect(0, 0, view.width, view.height)
+  const s = Math.min(1.4, view.width / 900, view.height / 640)
+  const w = 420 * s
+  const h = 300 * s
+  const x = view.width / 2 - w / 2
+  const y = view.height / 2 - h / 2
+  ctx.fillStyle = 'rgba(4, 12, 26, 0.96)'
+  ctx.fillRect(x, y, w, h)
+  ctx.strokeStyle = 'rgba(150, 214, 255, 0.6)'
+  ctx.lineWidth = 2
+  ctx.strokeRect(x + 1, y + 1, w - 2, h - 2)
+  ctx.fillStyle = '#ff2d6f'
+  ctx.fillRect(x, y, 6, h)
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillStyle = '#e2f5ff'
+  ctx.font = `700 ${Math.round(34 * s)}px "Share Tech Mono", ui-monospace, monospace`
+  ctx.fillText('MENU', view.width / 2, y + 50 * s)
+  const items: Array<[HitId, string]> = [['resume', 'RESUME'], ['menu', 'MAIN MENU']]
+  menuHits = items.map(([id, text], i) => {
+    const bw = 300 * s
+    const bh = 60 * s
+    const bx = view.width / 2 - bw / 2
+    const by = y + 100 * s + i * 84 * s
+    const lit = hover === id
+    ctx.fillStyle = lit ? '#e2f5ff' : 'rgba(150, 214, 255, 0.1)'
+    ctx.fillRect(bx, by, bw, bh)
+    ctx.strokeStyle = '#96d6ff'
+    ctx.strokeRect(bx + 1, by + 1, bw - 2, bh - 2)
+    ctx.fillStyle = lit ? '#01040b' : '#e2f5ff'
+    ctx.font = `700 ${Math.round(24 * s)}px "Share Tech Mono", ui-monospace, monospace`
+    ctx.fillText(text, bx + bw / 2, by + bh / 2 + 1)
+    return { id, x: bx, y: by, w: bw, h: bh }
+  })
+  ctx.restore()
 }
 
 function navigate(key: string): boolean {
@@ -456,6 +524,11 @@ function toggleMute(): void {
 function press(id: HitId): void {
   audio.unlock()
   audio.play('click', 0.5)
+  if (menuOpen) {
+    if (id === 'resume') menuOpen = false
+    else if (id === 'menu') goToTitle()
+    return
+  }
   if (stage.kind === 'ending') {
     stage.ending.press(id)
     return
@@ -515,15 +588,14 @@ function showToast(text: string, seconds = 4): void {
 // enough to read from across the room.
 // With the cabinet's stick there is always a framed button, so SELECT presses
 // exactly what the player sees (it never skips ahead past an unseen default).
-const DEFAULT_FOCUS: HitId[] = ['finale', 'action', 'yes', 'save', 'again', 'skip']
+// Nothing is highlighted until the stick moves, so pressing a button at
+// random never does anything. A highlight whose button went away is dropped.
 function autoFocus(): void {
-  if (!padSeen() || !navigating()) return
-  const items = navItems()
-  if (!items.length) return
-  if (padFocus && hover && items.some((h) => h.id === hover)) return
-  if (!padFocus && hover && items.some((h) => h.id === hover)) return // the mouse is on one
-  hover = (DEFAULT_FOCUS.map((id) => items.find((h) => h.id === id)).find(Boolean) ?? items[0]!).id
-  padFocus = true
+  if (!padFocus || !hover) return
+  if (!navigating() || !navItems().some((h) => h.id === hover)) {
+    padFocus = false
+    hover = null
+  }
 }
 
 function drawPadFocus(): void {
@@ -539,15 +611,54 @@ function drawPadFocus(): void {
   ctx.lineWidth = 4
   ctx.globalAlpha = 0.6 + 0.4 * pulse
   ctx.strokeRect(h.x - 6, h.y - 6, h.w + 12, h.h + 12)
+  ctx.restore()
+  // the red button beside it: this is what SELECT presses
+  const r = Math.max(13, Math.min(22, h.h * 0.42))
   const cy = h.y + h.h / 2
-  const px = h.x - 14 - 6 * pulse
-  ctx.fillStyle = '#ff3fd2'
-  ctx.beginPath()
-  ctx.moveTo(px, cy)
-  ctx.lineTo(px - 14, cy - 10)
-  ctx.lineTo(px - 14, cy + 10)
-  ctx.closePath()
-  ctx.fill()
+  // beside it where there is room, else just inside its right end
+  const free = (x: number) =>
+    x - r > 4 && x + r < ctx.canvas.width - 4 &&
+    !hits.some((o) => o !== h && x + r > o.x && x - r < o.x + o.w && cy + r > o.y && cy - r < o.y + o.h)
+  const right = h.x + h.w + 16 + r
+  const left = h.x - 16 - r
+  const bx = free(right) ? right : free(left) ? left : h.x + h.w - r - 10
+  arcadeButton(ctx, bx, cy, r, '#ff2a3a', 0.7 + 0.3 * pulse)
+}
+
+// A lit arcade button seen from above, like the ones on the cabinet.
+function arcadeButton(c: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, glow = 1): void {
+  c.save()
+  c.shadowColor = color
+  c.shadowBlur = r * 0.9 * glow
+  c.fillStyle = '#0b0b0e'
+  c.beginPath()
+  c.arc(x, y, r, 0, Math.PI * 2)
+  c.fill()
+  c.shadowBlur = 0
+  c.fillStyle = color
+  c.beginPath()
+  c.arc(x, y, r * 0.78, 0, Math.PI * 2)
+  c.fill()
+  c.fillStyle = 'rgba(255, 255, 255, 0.45)'
+  c.beginPath()
+  c.arc(x - r * 0.25, y - r * 0.28, r * 0.24, 0, Math.PI * 2)
+  c.fill()
+  c.restore()
+}
+
+// Always in the corner once the game is running: the blue button is MENU.
+function drawMenuLegend(view: View): void {
+  if (!booted || (stage.kind === 'game' && game.mode === 'title') || menuOpen) return
+  const s = Math.max(14, Math.min(20, view.width / 60))
+  const x = 14 + s
+  const y = view.height - 12 - s
+  arcadeButton(ctx, x, y, s, '#2a5bff', 0.8)
+  ctx.save()
+  ctx.font = `${Math.round(s * 0.95)}px "Share Tech Mono", ui-monospace, monospace`
+  ctx.textAlign = 'left'
+  ctx.textBaseline = 'middle'
+  ctx.fillStyle = 'rgba(190, 214, 255, 0.85)'
+  ctx.fillText('MENU', x + s + 8, y + 1)
   ctx.restore()
 }
 
@@ -613,41 +724,37 @@ function goFullscreen(): void {
   void document.documentElement.requestFullscreen().catch(() => {})
 }
 
+// SELECT (red, Enter, Space) presses the highlighted button and nothing else.
+// MENU (blue, Escape) opens the menu and nothing else.
 window.addEventListener('keydown', (event) => {
-  if (stage.kind === 'ending') {
-    if (navigate(event.key)) event.preventDefault()
-    else if ((event.key === 'Enter' || event.key === ' ') && !event.repeat && pressFocused()) event.preventDefault()
-    else if (stage.ending.key(event.key)) event.preventDefault()
-    else if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault()
-      if (!event.repeat) stage.ending.advance()
-    } else if (event.key === 'm' || event.key === 'M') toggleMute()
-    else if (event.key === 'f' || event.key === 'F') toggleFullscreen()
-    return
-  }
-  if (stage.kind === 'entry') {
-    if (navigate(event.key)) {
-      event.preventDefault()
-    } else if (event.key === 'Enter' && pressFocused()) {
-      event.preventDefault()
-    } else if (event.key === 'Escape') {
-      event.preventDefault()
-      saveEntry(true)
-    } else if (event.key === 'Enter') {
-      event.preventDefault()
-      saveEntry(false)
-    } else if (event.key.length === 1 && document.activeElement !== nameInput) {
-      event.preventDefault()
-      typeIntoName(event.key)
-    }
+  const select = event.key === 'Enter' || event.key === ' '
+  if (event.key === 'Escape') {
+    event.preventDefault()
+    if (!event.repeat && booted) openMenu()
     return
   }
   if (navigate(event.key)) {
     event.preventDefault()
     return
   }
-  if ((event.key === 'Enter' || event.key === ' ') && !event.repeat && pressFocused()) {
+  if (select) {
     event.preventDefault()
+    if (event.repeat) return
+    if (pressFocused()) return
+    if (!booted) endBoot()
+    return
+  }
+  if (menuOpen) return
+  if (stage.kind === 'ending') {
+    if (event.key === 'm' || event.key === 'M') toggleMute()
+    else if (event.key === 'f' || event.key === 'F') toggleFullscreen()
+    return
+  }
+  if (stage.kind === 'entry') {
+    if (event.key.length === 1 && document.activeElement !== nameInput) {
+      event.preventDefault()
+      typeIntoName(event.key)
+    }
     return
   }
   const dir = KEY_DIRS[event.key]
@@ -658,19 +765,10 @@ window.addEventListener('keydown', (event) => {
   } else if (event.key === 'p' || event.key === 'P') {
     event.preventDefault()
     pressPause()
-  } else if (event.key === 'Escape') {
-    event.preventDefault()
-    if (stage.kind === 'news' || stage.kind === 'upgrade') skipAhead()
-    else if (stage.kind === 'board') leaveBoard()
-    else pressPause()
   } else if (event.key === 'm' || event.key === 'M') {
     toggleMute()
   } else if (event.key === 'f' || event.key === 'F') {
     toggleFullscreen()
-  } else if (event.key === 'Enter' || event.key === ' ') {
-    event.preventDefault()
-    if (event.repeat) return
-    pressStart()
   } else if (event.key === ']') {
     event.preventDefault()
     if (event.repeat) return
@@ -922,7 +1020,9 @@ function bedFor(): Bed {
 let last = performance.now()
 
 function frame(now: number): void {
-  const dt = Math.min(0.05, (now - last) / 1000)
+  // the story waits while the menu is open
+  const realDt = Math.min(0.05, (now - last) / 1000)
+  const dt = menuOpen ? 0 : realDt
   last = now
   if (!booted && now - loadedAt > BOOT_SECONDS * 1000) endBoot()
   let events = null
@@ -974,6 +1074,11 @@ function frame(now: number): void {
   } else if (stage.kind === 'ending') hits = stage.ending.draw(ctx, v)
   else if (booted && game.mode === 'title') hits = drawTitle(ctx, v, 0)
   else hits = drawScreen(ctx, game, v)
+  if (menuOpen) {
+    drawMenu(v)
+    hits = menuHits
+  }
+  drawMenuLegend(v)
   drawToast(v)
   drawPadFocus()
 
@@ -982,7 +1087,7 @@ function frame(now: number): void {
   const bootPower = calm.matches ? 1 : Math.min(1, (now - loadedAt) / 600)
   crt?.draw(source, {
     time: now / 1000,
-    dt,
+    dt: realDt,
     surge: (game.surge > 0 && stage.kind === 'game') || stage.kind === 'finale' ? 1 : 0,
     glitch: Math.min(1, game.shake / 14 + (game.mode === 'dying' ? 0.2 : 0) + Math.max(0, 0.6 - sinceBoot) + glitchPulse + stageGlitch),
     flash: stage.kind === 'game' ? game.flash : 0,
