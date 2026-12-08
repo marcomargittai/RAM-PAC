@@ -15,7 +15,7 @@ export interface LawDef {
 }
 
 export const LAWS: LawDef[] = [
-  { name: 'Data Watchdog', tag: 'FBI', color: '#b8c4d6', personality: 'chase', beaten: 'APPEALED', about: 'Privacy regulators. They block apps and hand out fines.' },
+  { name: 'Data Watchdog', tag: 'FBI', color: '#c9a8ff', personality: 'chase', beaten: 'APPEALED', about: 'Privacy regulators. They block apps and hand out fines.' },
   { name: 'Local Residents', tag: 'PROTEST', color: '#ff8c1a', personality: 'patrol', beaten: 'IGNORED', about: 'The people living next to your datacenters.' },
   { name: 'Copyright Lawsuit', tag: 'LAWYER', color: '#a678ff', personality: 'ambush', beaten: 'SETTLED', about: 'Writers, artists and newspapers who want their job back.' },
   { name: 'AI Act', tag: 'AI ACT', color: '#f4f0e6', personality: 'flank', beaten: 'LOBBIED', about: 'Lawmakers writing rules for what AI may do.' },

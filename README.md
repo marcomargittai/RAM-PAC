@@ -14,7 +14,7 @@ Eat the RAM across a maze while avoiding the ghosts of the resistance:
 
 | Ghost | Tag | Stands for |
 | --- | --- | --- |
-| Data Watchdog (detective) | FBI | Privacy regulators who block apps and hand out fines |
+| Data Watchdog (purple ghost) | FBI | Privacy regulators who block apps and hand out fines |
 | Local Residents (protester) | PROTEST | The people living next to your datacenters |
 | Copyright Lawsuit (lawyer) | LAWYER | Writers, artists and newspapers who want their job back |
 | AI Act (scroll) | AI ACT | Lawmakers writing rules for AI |
@@ -91,7 +91,7 @@ No voice (text only), no rogue-AI story or OS takeover, no online leaderboard an
 
 ## Art and sound
 
-Sprites are drawn by scripts in `tools/`: `ghosts.py` (the five resistance ghosts), `minis.py` (consumers), `pacforms.py` (the company's builds), `keyart.py` (title art and `public/og.jpg`). The game uses the team's art from the shared OneDrive and the booklet: Alexandra's ghosts (`final-ghost*.png`, `detective.png`), RAM stick and laptop frames, the company's builds per era (`public/sprites/era-pac*.png`, Past cyan, Present purple, Future red, and the round red build), laptop consumers (`consumer-*.png`), the RAM stick (`ram-booklet.png`) and the PAC-RAM wordmark (`public/art/logo.png`, `title-booklet.png`). The older drawn sprites are still in the folder. Music and sound effects were made with ElevenLabs and live in `public/audio`.
+Sprites are drawn by scripts in `tools/`: `ghosts.py` (the five resistance ghosts), `minis.py` (consumers), `pacforms.py` (the company's builds), `keyart.py` (title art and `public/og.jpg`). The game uses the team's art from the shared OneDrive and the booklet: Alexandra's ghosts (`final-ghost*.png`), RAM stick and laptop frames, the company's builds per era (`public/sprites/era-pac*.png`, Past cyan, Present purple, Future red, and the round red build), laptop consumers (`consumer-*.png`), the RAM stick (`ram-booklet.png`) and the PAC-RAM wordmark (`public/art/logo.png`, `title-booklet.png`). The older drawn sprites are still in the folder. Music and sound effects were made with ElevenLabs and live in `public/audio`.
 
 ## Disclaimer
 

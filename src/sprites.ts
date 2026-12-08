@@ -158,9 +158,10 @@ function ghostSet(source: CanvasImageSource, tint: string | null, color: string)
 }
 
 // One sprite per kind of resistance, in the order of LAWS: FBI, PROTEST, LAWYER, AI ACT, JUSTICE.
-// Alexandra's ghosts (team OneDrive, Art), named as she asked: the FBI
-// detective, a protester, a lawyer, the AI Act on a scroll and the judge (JUSTICE).
-const LAW_FILES = ['detective.png', 'final-ghost2.png', 'final-ghost1.png', 'final-ghost4.png', 'final-ghost3.png']
+// Alexandra's ghosts (team OneDrive, Art): the purple ghost in a suit for the
+// FBI (the detective is out), a protester, a lawyer, the AI Act on a scroll
+// and the judge (JUSTICE).
+const LAW_FILES = ['final-ghost1b.png', 'final-ghost2.png', 'final-ghost1.png', 'final-ghost4.png', 'final-ghost3.png']
 // The consumers, from the booklet: a laptop whose lid goes open, half, shut, half (Alexandra's 4 fps loop).
 const MINI_FILES = ['consumer-open.png', 'consumer-half.png', 'consumer-closed.png']
 
