@@ -421,7 +421,7 @@ function drawPellets(ctx: CanvasRenderingContext2D, game: Game, tile: number, th
     ctx.fillStyle = '#ff9a66'
     ctx.fillRect(x - 13, y - 8, 26, 16)
     ctx.globalAlpha = twinkle
-    ctx.drawImage(art, Math.round(x - 11), Math.round(y - 6), 22, 12)
+    ctx.drawImage(art, Math.round(x - 12), Math.round(y - 6), 24, 12)
     ctx.globalAlpha = 1
     const callout =
       game.mode === 'play' && game.intro > 0 && game.callouts.some((chip) => chip.x === dot.x && chip.y === dot.y)
