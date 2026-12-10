@@ -21,7 +21,7 @@ type Stage =
   | { kind: 'game' }
   | { kind: 'news'; news: NewsPlayer; then: () => void }
   | { kind: 'entry'; escaped: boolean; level: number }
-  | { kind: 'board'; mine: Entry | null; from: 'title' | 'run' }
+  | { kind: 'board'; mine: Entry | null; from: 'title' | 'run'; ending?: boolean }
   | { kind: 'briefing' }
   | { kind: 'upgrade'; up: Upgrade; then: () => void }
   | { kind: 'finale'; finale: Finale }
@@ -471,13 +471,25 @@ function finishEnding(): void {
   const level = endedByLoss ? game.levelIndex : LEVELS.length
   const escaped = !endedByLoss
   endedByLoss = false
+  if (savedBeforeEnding) {
+    // the score was already saved before the ending: back to the board
+    stage = { kind: 'board', mine: savedBeforeEnding, from: 'run' }
+    savedBeforeEnding = null
+    refreshBoard()
+    return
+  }
   openEntry(escaped, level)
 }
 
 // Out of lives, the player can still watch the ending: the company is rebuilt
 // into its last form and eats the screen, so the message gets across anyway.
 let endedByLoss = false
+let savedBeforeEnding: Entry | null = null
 function endAfterLoss(): void {
+  if (stage.kind === 'board' && stage.ending) {
+    savedBeforeEnding = stage.mine
+    stage = { kind: 'game' }
+  }
   if (stage.kind !== 'game' || game.mode !== 'lose') return
   endedByLoss = true
   game.mode = 'win' // direct() takes it from here: upgrade, finale, ending
@@ -519,7 +531,8 @@ function saveEntry(skip: boolean): void {
     keep(mine)
   } else refreshBoard()
   nameInput.blur()
-  stage = { kind: 'board', mine, from: 'run' }
+  // saved straight from the out-of-lives popup: the ending can still be seen
+  stage = { kind: 'board', mine, from: 'run', ending: game.mode === 'lose' }
 }
 
 // After a run (won or lost) the game starts over completely: back to the
@@ -1234,7 +1247,7 @@ function frame(now: number): void {
     }
     hits = drawEntry(ctx, v, { score: game.score, level: stage.level, escaped: stage.escaped, wheels, slot, alphabet: WHEEL })
   } else if (stage.kind === 'board') {
-    hits = drawLeaderboard(ctx, v, { records, mine: stage.mine, global: false, online: false, loading: false, from: stage.from })
+    hits = drawLeaderboard(ctx, v, { records, mine: stage.mine, global: false, online: false, loading: false, from: stage.from, ending: !!stage.ending })
   } else if (stage.kind === 'briefing') hits = drawBriefing(ctx, v)
   else if (stage.kind === 'upgrade') hits = stage.up.draw(ctx, v)
   else if (stage.kind === 'finale') {

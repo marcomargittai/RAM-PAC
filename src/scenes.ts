@@ -131,6 +131,7 @@ export interface BoardView {
   online: boolean
   loading: boolean
   from: 'title' | 'run'
+  ending?: boolean
 }
 
 export function drawLeaderboard(ctx: CanvasRenderingContext2D, view: View, board: BoardView): Hit[] {
@@ -180,7 +181,12 @@ export function drawLeaderboard(ctx: CanvasRenderingContext2D, view: View, board
   }
 
   const by = H - 120
-  button(ctx, frame, 'again', board.from === 'title' ? '\u25C2 BACK' : 'PLAY AGAIN', W / 2 - 150, by, 300, narrow ? 76 : 58, ICE, narrow ? 22 : 18)
+  const bh = narrow ? 76 : 58
+  const bf = narrow ? 22 : 18
+  if (board.ending) {
+    button(ctx, frame, 'finale', 'SEE THE ENDING \u25B8', W / 2 - 320, by, 300, bh, ICE, bf)
+    button(ctx, frame, 'again', 'PLAY AGAIN', W / 2 + 20, by, 300, bh, ICE, bf)
+  } else button(ctx, frame, 'again', board.from === 'title' ? '\u25C2 BACK' : 'PLAY AGAIN', W / 2 - 150, by, 300, bh, ICE, bf)
   ctx.restore()
   return frame.hits
 }
