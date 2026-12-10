@@ -64,7 +64,8 @@ void main() {
   c += texture2D(u_img, v_uv + u_px * vec2(-1.0, 1.0)).rgb;
   c += texture2D(u_img, v_uv + u_px * vec2(1.0, 1.0)).rgb;
   c *= 0.25;
-  c = max(c - 0.1, 0.0) * 1.25;
+  // only clearly bright things bloom, so white areas don't swallow their edges
+  c = max(c - 0.28, 0.0) * 1.2;
   gl_FragColor = vec4(c, 1.0);
 }
 `
@@ -154,7 +155,7 @@ void main() {
   float dotMask = smoothstep(0.52, 0.18, length(f));
   float mask = mix(mix(0.5, 1.3, dotMask), 1.0, u_flat);
 
-  vec3 col = base * mask + glow * (1.35 + u_surge * 0.5) * (0.55 + 0.45 * dotMask);
+  vec3 col = base * mask + glow * (0.95 + u_surge * 0.5) * (0.55 + 0.45 * dotMask);
 
   float roll = 1.0 - fract(u_time * 0.07);
   col += vec3(0.02, 0.04, 0.07) * smoothstep(0.08, 0.0, abs(uv.y - roll)) * u_motion * (1.0 - u_flat);
@@ -169,6 +170,11 @@ void main() {
   col *= mix(clamp(pow(v.x * v.y * 22.0, 0.32), 0.0, 1.0), 1.0, u_flat);
   vec2 edge = smoothstep(vec2(0.0), vec2(0.006), uv) * smoothstep(vec2(0.0), vec2(0.006), 1.0 - uv);
   col *= edge.x * edge.y;
+
+  // roll off highlights instead of clipping: whites keep their shape and the
+  // text on them stays readable on bright cabinet screens
+  vec3 over = max(col - 0.72, 0.0);
+  col = min(col, 0.72) + over / (1.0 + over * 3.6);
 
   gl_FragColor = vec4(col, 1.0);
 }

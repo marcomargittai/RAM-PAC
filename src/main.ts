@@ -137,11 +137,13 @@ function drawMenu(view: View): void {
     const bx = view.width / 2 - bw / 2
     const by = y + 100 * s + i * 84 * s
     const lit = hover === id
-    ctx.fillStyle = lit ? '#e2f5ff' : 'rgba(150, 214, 255, 0.1)'
+    // lit: a tinted fill and a bright edge, never solid white (it blooms over the text)
+    ctx.fillStyle = lit ? 'rgba(150, 214, 255, 0.22)' : 'rgba(150, 214, 255, 0.08)'
     ctx.fillRect(bx, by, bw, bh)
-    ctx.strokeStyle = '#96d6ff'
+    ctx.strokeStyle = lit ? '#e2f5ff' : 'rgba(150, 214, 255, 0.6)'
+    ctx.lineWidth = lit ? 3 : 2
     ctx.strokeRect(bx + 1, by + 1, bw - 2, bh - 2)
-    ctx.fillStyle = lit ? '#01040b' : '#e2f5ff'
+    ctx.fillStyle = '#e2f5ff'
     ctx.font = `700 ${Math.round(24 * s)}px "Share Tech Mono", ui-monospace, monospace`
     ctx.fillText(text, bx + bw / 2, by + bh / 2 + 1)
     return { id, x: bx, y: by, w: bw, h: bh }

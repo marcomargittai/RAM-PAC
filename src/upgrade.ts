@@ -1025,15 +1025,19 @@ export class Upgrade {
     const ring = 6 + pulse * 8
     ctx.strokeRect(gx - ring, gy - ring, gw + ring * 2, gh + ring * 2)
     ctx.globalAlpha = appear
-    ctx.shadowColor = lit ? ICE_HOT : GLOW
-    ctx.shadowBlur = 18 + pulse * 22
-    fill(ctx, lit ? ICE_HOT : ICE, gx, gy, gw, gh)
+    // a tinted panel with a bright edge: a solid light fill glowed over the text
+    ctx.shadowColor = GLOW
+    ctx.shadowBlur = 6 + pulse * 6
+    fill(ctx, lit ? 'rgba(150, 214, 255, 0.26)' : 'rgba(150, 214, 255, 0.16)', gx, gy, gw, gh)
     ctx.shadowBlur = 0
+    ctx.strokeStyle = lit ? ICE_HOT : ICE
+    ctx.lineWidth = 3
+    ctx.strokeRect(gx + 1.5, gy + 1.5, gw - 3, gh - 3)
     fill(ctx, ALERT, gx, gy, 8, gh)
     ctx.font = `italic 900 ${size}px ${DISPLAY}`
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.fillStyle = VOID
+    ctx.fillStyle = ICE
     ctx.fillText('CONTINUE ▸', gx + gw / 2 + 4, gy + gh / 2 + 2)
     ctx.restore()
     hit(frame, 'action', x, y, w, h)

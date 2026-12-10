@@ -1103,12 +1103,15 @@ export class Ending {
   }
 
   private button(ctx: CanvasRenderingContext2D, b: Rect, text: string, size: number, hover: boolean, color: string): void {
-    ctx.fillStyle = hover ? color : color === ALERT ? 'rgba(255, 45, 111, 0.12)' : 'rgba(150, 214, 255, 0.1)'
+    // highlighted: a stronger tint and a bright edge, never a solid light fill
+    // (on the cabinet's bright screen that glows over the text)
+    const tint = color === ALERT ? '255, 45, 111' : '150, 214, 255'
+    ctx.fillStyle = `rgba(${tint}, ${hover ? 0.24 : 0.1})`
     ctx.fillRect(b.x, b.y, b.w, b.h)
-    ctx.strokeStyle = color
-    ctx.lineWidth = 2
+    ctx.strokeStyle = hover ? ICE : color
+    ctx.lineWidth = hover ? 3 : 2
     ctx.strokeRect(b.x + 1, b.y + 1, b.w - 2, b.h - 2)
-    write(ctx, text, b.x + b.w / 2, b.y + b.h / 2 + 1, display(size, 700), hover ? VOID : ICE, 'center', 2)
+    write(ctx, text, b.x + b.w / 2, b.y + b.h / 2 + 1, display(size, 700), ICE, 'center', 2)
   }
 
   private header(ctx: CanvasRenderingContext2D, text: string, x: number, w: number, y: number, color: string, size: number, alpha: number): void {
