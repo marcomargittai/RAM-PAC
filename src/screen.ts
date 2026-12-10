@@ -478,7 +478,7 @@ function drawCard(ctx: CanvasRenderingContext2D, frame: Frame, card: Card, th: T
   const buttons: Array<[HitId, string, string]> = pause
     ? [['action', 'RESUME', ICE], ['board', 'LEADERBOARD', GLOW], ['menu', 'MAIN MENU', GLOW]]
     : card.mode === 'lose'
-      ? [['save', 'SAVE MY SCORE', ICE], ['finale', 'SEE THE ENDING', ICE], ['menu', 'MAIN MENU', tone]]
+      ? [['finale', 'SEE THE ENDING', ICE], ['save', 'SAVE MY SCORE', ICE], ['menu', 'MAIN MENU', tone]]
       : [['action', card.action.toUpperCase(), tone]]
   const bh = 52
   const gap = 12
@@ -672,8 +672,8 @@ function drawCaughtPopup(ctx: CanvasRenderingContext2D, game: Game, frame: Frame
   const by = y + h - 44 - bh
   if (lose) {
     const bw = (tw - 14) / 2
-    button(ctx, frame, 'save', 'SAVE MY SCORE \u25B8', tx, by - bh - 14, tw, bh, ICE, 20)
-    button(ctx, frame, 'finale', 'SEE THE ENDING', tx, by, bw, bh, ICE, 18)
+    button(ctx, frame, 'finale', 'SEE THE ENDING \u25B8', tx, by - bh - 14, tw, bh, ICE, 20)
+    button(ctx, frame, 'save', 'SAVE MY SCORE', tx, by, bw, bh, ICE, 18)
     button(ctx, frame, 'menu', 'MAIN MENU', tx + bw + 14, by, bw, bh, ALERT, 18)
   } else {
     button(ctx, frame, 'action', 'CONTINUE \u25B8', tx, by, tw, bh, ICE, 22)

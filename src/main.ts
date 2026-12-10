@@ -702,7 +702,7 @@ function showToast(text: string, seconds = 4): void {
 // random never does anything. A highlight whose button went away is dropped.
 // Something is always highlighted: the option most players want, so a single
 // press of SELECT goes on. The stick moves the highlight from there.
-const DEFAULT_FOCUS: HitId[] = ['resume', 'save', 'finale', 'action', 'yes', 'save', 'again', 'skip']
+const DEFAULT_FOCUS: HitId[] = ['resume', 'finale', 'save', 'action', 'yes', 'save', 'again', 'skip']
 let focusScreen = ''
 function autoFocus(): void {
   // a new screen starts from its own best option, not the last one picked
