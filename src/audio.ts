@@ -259,7 +259,7 @@ export class Sfx {
       source.loop = true
       const gain = ctx.createGain()
       gain.gain.value = 0
-      gain.gain.setTargetAtTime(0.22, ctx.currentTime, 0.6)
+      gain.gain.setTargetAtTime(0.08, ctx.currentTime, 0.6)
       source.connect(gain)
       gain.connect(this.fxBus)
       source.start()
@@ -288,15 +288,47 @@ export class Sfx {
   }
 
   surge(): void {
-    this.play('surge', 0.9)
+    this.play('surge', 0.5)
   }
 
   repeal(): void {
-    this.play('repeal', 0.9)
+    this.play('repeal', 0.55)
   }
 
+  // Caught: a soft falling arcade tone instead of the old screech, which the
+  // team found far too loud on the cabinet.
   death(): void {
-    this.play('death', 0.9)
+    const ctx = this.ctx
+    if (!ctx || !this.fxBus) return
+    const t = ctx.currentTime
+    const filter = ctx.createBiquadFilter()
+    filter.type = 'lowpass'
+    filter.frequency.value = 1400
+    const gain = ctx.createGain()
+    gain.gain.setValueAtTime(0.0001, t)
+    gain.gain.exponentialRampToValueAtTime(0.16, t + 0.03)
+    gain.gain.setValueAtTime(0.16, t + 0.7)
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.1)
+    filter.connect(gain)
+    gain.connect(this.fxBus)
+    // two notes sliding down together, with a slow wobble
+    for (const [type, mul] of [['triangle', 1], ['sine', 0.5]] as const) {
+      const osc = ctx.createOscillator()
+      osc.type = type
+      osc.frequency.setValueAtTime(560 * mul, t)
+      osc.frequency.exponentialRampToValueAtTime(110 * mul, t + 1.05)
+      const lfo = ctx.createOscillator()
+      const depth = ctx.createGain()
+      lfo.frequency.value = 9
+      depth.gain.value = 14 * mul
+      lfo.connect(depth)
+      depth.connect(osc.frequency)
+      osc.connect(filter)
+      osc.start(t)
+      lfo.start(t)
+      osc.stop(t + 1.15)
+      lfo.stop(t + 1.15)
+    }
   }
 
   clear(): void {

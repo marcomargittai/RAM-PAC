@@ -357,7 +357,7 @@ function upgradeTo(to: number, then: () => void): void {
     up: new Upgrade(grown, to, {
       build: () => audio.play('upgrade', 0.75),
       glitch: () => {
-        audio.play('glitch', 0.6)
+        audio.play('glitch', 0.25)
         glitchPulse = 0.6
       },
       done: () => {
@@ -412,10 +412,10 @@ function startFinale(): void {
       },
       caption: () => {},
       shatter: () => {
-        audio.play('shatter', 1)
+        audio.play('shatter', 0.5)
         navigator.vibrate?.([60, 40, 120])
       },
-      glitch: () => audio.play('glitch', 0.9),
+      glitch: () => audio.play('glitch', 0.3),
       rumble: () => {
         audio.play('rumble', 0.9)
         navigator.vibrate?.([40, 60, 40, 60, 120])
@@ -446,7 +446,7 @@ function startEnding(): void {
         type: () => {},
         stamp: () => audio.play('click', 0.35),
         alarm: () => {
-          audio.play('alarm', 0.8)
+          audio.play('alarm', 0.3)
           navigator.vibrate?.([80, 40, 200])
         },
         hum: () => audio.play('rumble', 0.6),
