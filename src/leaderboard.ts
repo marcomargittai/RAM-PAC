@@ -35,6 +35,15 @@ export function saveRecord(record: Entry): number {
   return thisWeek(board).indexOf(record)
 }
 
+// Wipes every saved score on this machine (the hidden reset on the high scores).
+export function clearBoard(): void {
+  try {
+    localStorage.removeItem(KEY)
+  } catch {
+    // storage blocked: nothing was kept anyway
+  }
+}
+
 export function weekStart(now = new Date()): Date {
   const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
   const day = (d.getUTCDay() + 6) % 7 // Monday = 0

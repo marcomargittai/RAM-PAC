@@ -5,7 +5,7 @@ import { Finale } from './finale'
 import { theme } from './palette'
 import { boardScale, hidePlayer, tileSize } from './render'
 import { INTERLUDE_1, INTERLUDE_2, PROLOGUE, type NewsBeat } from './headlines'
-import { cleanName, loadBoard, safeName, saveRecord, thisWeek, type Entry } from './leaderboard'
+import { cleanName, clearBoard, loadBoard, safeName, saveRecord, thisWeek, type Entry } from './leaderboard'
 import { LEVELS } from './levels'
 import { NewsPlayer, drawNews } from './news'
 import { drawBriefing, drawEntry, drawLeaderboard, lastBriefPac } from './scenes'
@@ -77,7 +77,7 @@ function navItems(): Hit[] {
 
 // Screens where the stick picks buttons instead of steering.
 function navigating(): boolean {
-  if (menuOpen) return true
+  if (menuOpen || resetAsk) return true
   if (stage.kind === 'game') return booted && (game.mode === 'title' || game.mode === 'pause' || game.mode === 'lose' || game.mode === 'win' || game.mode === 'dying')
   return stage.kind === 'board' || stage.kind === 'briefing' || stage.kind === 'ending' || stage.kind === 'news' || stage.kind === 'upgrade'
 }
@@ -86,6 +86,12 @@ function navigating(): boolean {
 // stick has highlighted, and the blue button (MENU) only ever opens the menu.
 // Outside a board (where the pause card is the menu) MENU opens this small one.
 let menuOpen = false
+// Hidden for players, known to the team: on the HIGH SCORES screen, move the
+// stick up, up, down, down, left, right, left, right to be asked whether to
+// wipe every saved score on this machine.
+const RESET_CODE = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight']
+let resetAsk = false
+let codeKeys: string[] = []
 let menuHits: Hit[] = []
 
 function openMenu(): void {
@@ -109,7 +115,7 @@ function goToTitle(): void {
   runAgain()
 }
 
-function drawMenu(view: View): void {
+function drawMenu(view: View, title = 'MENU', items: Array<[HitId, string]> = [['resume', 'RESUME'], ['menu', 'MAIN MENU']]): void {
   ctx.save()
   ctx.fillStyle = 'rgba(1, 4, 11, 0.82)'
   ctx.fillRect(0, 0, view.width, view.height)
@@ -129,8 +135,7 @@ function drawMenu(view: View): void {
   ctx.textBaseline = 'middle'
   ctx.fillStyle = '#e2f5ff'
   ctx.font = `700 ${Math.round(34 * s)}px "Share Tech Mono", ui-monospace, monospace`
-  ctx.fillText('MENU', view.width / 2, y + 50 * s)
-  const items: Array<[HitId, string]> = [['resume', 'RESUME'], ['menu', 'MAIN MENU']]
+  ctx.fillText(title, view.width / 2, y + 50 * s)
   menuHits = items.map(([id, text], i) => {
     const bw = 300 * s
     const bh = 60 * s
@@ -357,9 +362,9 @@ function upgradeTo(to: number, then: () => void): void {
     kind: 'upgrade',
     then,
     up: new Upgrade(grown, to, {
-      build: () => audio.play('upgrade', 0.75),
+      build: () => audio.play('upgrade', 0.3),
       glitch: () => {
-        audio.play('glitch', 0.25)
+        audio.play('glitch', 0.12)
         glitchPulse = 0.6
       },
       done: () => {
@@ -414,10 +419,10 @@ function startFinale(): void {
       },
       caption: () => {},
       shatter: () => {
-        audio.play('shatter', 0.5)
+        audio.play('shatter', 0.35)
         navigator.vibrate?.([60, 40, 120])
       },
-      glitch: () => audio.play('glitch', 0.3),
+      glitch: () => audio.play('glitch', 0.12),
       rumble: () => {
         audio.play('rumble', 0.9)
         navigator.vibrate?.([40, 60, 40, 60, 120])
@@ -622,6 +627,15 @@ function toggleMute(): void {
 function press(id: HitId): void {
   audio.unlock()
   audio.play('click', 0.5)
+  if (resetAsk) {
+    resetAsk = false
+    if (id === 'yes') {
+      clearBoard()
+      refreshBoard()
+      toast = { text: 'ALL SCORES DELETED', until: performance.now() + 2500 }
+    }
+    return
+  }
   if (menuOpen) {
     if (id === 'resume') menuOpen = false
     else if (id === 'menu') goToTitle()
@@ -692,7 +706,7 @@ const DEFAULT_FOCUS: HitId[] = ['resume', 'save', 'finale', 'action', 'yes', 'sa
 let focusScreen = ''
 function autoFocus(): void {
   // a new screen starts from its own best option, not the last one picked
-  const screen = `${stage.kind}:${game.mode}:${menuOpen}`
+  const screen = `${stage.kind}:${game.mode}:${menuOpen}:${resetAsk}`
   if (screen !== focusScreen) {
     focusScreen = screen
     if (padFocus || byDefault) hover = null
@@ -762,7 +776,7 @@ function arcadeButton(c: CanvasRenderingContext2D, x: number, y: number, r: numb
 
 // Always in the corner once the game is running: the blue button is MENU.
 function drawMenuLegend(view: View): void {
-  if (!booted || (stage.kind === 'game' && game.mode === 'title') || menuOpen) return
+  if (!booted || (stage.kind === 'game' && game.mode === 'title') || menuOpen || resetAsk) return
   const s = Math.max(14, Math.min(20, view.width / 60))
   const x = 14 + s
   const y = view.height - 12 - s
@@ -844,8 +858,19 @@ window.addEventListener('keydown', (event) => {
   const select = event.key === 'Enter' || event.key === ' '
   if (event.key === 'Escape') {
     event.preventDefault()
-    if (!event.repeat && booted) openMenu()
+    if (resetAsk) resetAsk = false
+    else if (!event.repeat && booted) openMenu()
     return
+  }
+  if (stage.kind === 'board' && !resetAsk && !menuOpen && event.key.startsWith('Arrow') && !event.repeat) {
+    codeKeys = [...codeKeys, event.key].slice(-RESET_CODE.length)
+    if (codeKeys.join() === RESET_CODE.join()) {
+      codeKeys = []
+      resetAsk = true
+      hover = null
+      event.preventDefault()
+      return
+    }
   }
   if (stage.kind === 'entry' && !menuOpen) {
     if (event.repeat && (event.key === 'Enter' || event.key === ' ')) return
@@ -1204,7 +1229,11 @@ function frame(now: number): void {
   else if (booted && game.mode === 'title') hits = drawTitle(ctx, v, 0)
   else hits = drawScreen(ctx, game, v)
   drawFlyIn(v, now)
-  if (menuOpen) {
+  if (stage.kind !== 'board') resetAsk = false
+  if (resetAsk) {
+    drawMenu(v, 'DELETE ALL SCORES?', [['resume', 'NO, KEEP THEM'], ['yes', 'YES, DELETE ALL']])
+    hits = menuHits
+  } else if (menuOpen) {
     drawMenu(v)
     hits = menuHits
   }

@@ -62,7 +62,21 @@ export class Sfx {
       this.musicBus.connect(this.master)
       this.fxBus = ctx.createGain()
       this.fxBus.gain.value = 0.8
-      this.fxBus.connect(this.master)
+      // every effect passes a gentle low-pass and a soft limiter: no screech,
+      // no sudden peaks (the team found the bright, harsh effects irritating)
+      const soften = ctx.createBiquadFilter()
+      soften.type = 'lowpass'
+      soften.frequency.value = 2600
+      soften.Q.value = 0.5
+      const limit = ctx.createDynamicsCompressor()
+      limit.threshold.value = -20
+      limit.knee.value = 12
+      limit.ratio.value = 8
+      limit.attack.value = 0.003
+      limit.release.value = 0.25
+      this.fxBus.connect(soften)
+      soften.connect(limit)
+      limit.connect(this.master)
       this.voiceBus = ctx.createGain()
       this.voiceBus.gain.value = 1
       this.voiceBus.connect(this.master)
@@ -292,7 +306,7 @@ export class Sfx {
   }
 
   repeal(): void {
-    this.play('repeal', 0.55)
+    this.play('repeal', 0.4)
   }
 
   // Caught: a soft falling arcade tone instead of the old screech, which the
