@@ -7,6 +7,7 @@ import { brackets, fill, label, panel, tag } from './render'
 import { button, drawBackdrop, hit, logo, text, type Frame, type Hit, type HitId, type View } from './screen'
 import { drawFacing, drawUpright, lawSprite, miniFrame, pacFrame, ramSprite } from './sprites'
 import { LEVELS } from './levels'
+import { keycap, usingPad } from './input'
 import { valuation } from './sim'
 
 export function frameFor(ctx: CanvasRenderingContext2D, view: View, W: number, H: number): Frame {
@@ -72,7 +73,7 @@ export function drawEntry(ctx: CanvasRenderingContext2D, view: View, data: { sco
     hit(frame, `wheel${i}u` as HitId, cx, wy - 30, cw, wh / 2 + 30)
     hit(frame, `wheel${i}d` as HitId, cx, wy + wh / 2, cw, wh / 2 + 30)
   }
-  label(ctx, 'STICK \u25B2\u25BC LETTER \u00B7 \u25C0\u25B6 MOVE \u00B7 RED NEXT', W / 2, 600, narrow ? 20 : 16, 'rgba(150, 214, 255, 0.6)')
+  label(ctx, usingPad() ? 'STICK \u25B2\u25BC LETTER \u00B7 \u25C0\u25B6 MOVE \u00B7 RED NEXT' : 'ARROWS \u25B2\u25BC LETTER \u00B7 \u25C0\u25B6 MOVE \u00B7 ENTER NEXT', W / 2, 600, narrow ? 20 : 16, 'rgba(150, 214, 255, 0.6)')
   const sy = 630
   const sh = narrow ? 80 : 56
   const ky = narrow ? 730 : 704
@@ -87,7 +88,9 @@ export function drawEntry(ctx: CanvasRenderingContext2D, view: View, data: { sco
     ctx.lineWidth = 4
     ctx.strokeRect(ring.x - 6, ring.y - 6, ring.w + 12, ring.h + 12)
     ctx.restore()
-    redButton(ctx, ring.x + ring.w + 34, ring.y + ring.h / 2, Math.min(20, ring.h * 0.4))
+    const r = Math.min(20, ring.h * 0.4)
+    if (usingPad()) redButton(ctx, ring.x + ring.w + 34, ring.y + ring.h / 2, r)
+    else keycap(ctx, ring.x + ring.w + 30 + r * 2.7, ring.y + ring.h / 2, 'ENTER', r * 1.7)
   }
   ctx.restore()
   return frame.hits

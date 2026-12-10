@@ -16,6 +16,7 @@ import { Upgrade } from './upgrade'
 import { drawTitle } from './title'
 import './style.css'
 import { allowMenuSetup } from './gamepad'
+import { keycap, noteKey, usingPad } from './input'
 
 type Stage =
   | { kind: 'game' }
@@ -762,8 +763,16 @@ function drawPadFocus(): void {
     !hits.some((o) => o !== h && x + r > o.x && x - r < o.x + o.w && cy + r > o.y && cy - r < o.y + o.h)
   const right = h.x + h.w + 16 + r
   const left = h.x - 16 - r
-  const bx = free(right) ? right : free(left) ? left : h.x + h.w - r - 10
-  arcadeButton(ctx, bx, cy, r, '#ff2a3a', 0.7 + 0.3 * pulse)
+  if (usingPad()) {
+    const bx = free(right) ? right : free(left) ? left : h.x + h.w - r - 10
+    arcadeButton(ctx, bx, cy, r, '#ff2a3a', 0.7 + 0.3 * pulse)
+    return
+  }
+  // on the keyboard: the ENTER key instead
+  const kh = r * 1.7
+  const half = kh * 1.6
+  const kx = free(h.x + h.w + 16 + half) ? h.x + h.w + 16 + half : free(h.x - 16 - half) ? h.x - 16 - half : h.x + h.w - half - 10
+  keycap(ctx, kx, cy, 'ENTER', kh, 0.6 + 0.4 * pulse)
 }
 
 // A lit arcade button seen from above, like the ones on the cabinet.
@@ -793,13 +802,15 @@ function drawMenuLegend(view: View): void {
   const s = Math.max(14, Math.min(20, view.width / 60))
   const x = 14 + s
   const y = view.height - 12 - s
-  arcadeButton(ctx, x, y, s, '#2a5bff', 0.8)
+  const pad = usingPad()
+  const kw = pad ? 0 : keycap(ctx, x - s + s * 1.4, y, 'ESC', s * 1.8, 0.7)
+  if (pad) arcadeButton(ctx, x, y, s, '#2a5bff', 0.8)
   ctx.save()
   ctx.font = `${Math.round(s * 0.95)}px "Share Tech Mono", ui-monospace, monospace`
   ctx.textAlign = 'left'
   ctx.textBaseline = 'middle'
   ctx.fillStyle = 'rgba(190, 214, 255, 0.85)'
-  ctx.fillText('MENU', x + s + 8, y + 1)
+  ctx.fillText('MENU', pad ? x + s + 8 : x - s + kw + 10, y + 1)
   ctx.restore()
 }
 
@@ -868,6 +879,7 @@ function goFullscreen(): void {
 // SELECT (red, Enter, Space) presses the highlighted button and nothing else.
 // MENU (blue, Escape) opens the menu and nothing else.
 window.addEventListener('keydown', (event) => {
+  noteKey(event)
   const select = event.key === 'Enter' || event.key === ' '
   if (event.key === 'Escape') {
     event.preventDefault()

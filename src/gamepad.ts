@@ -22,6 +22,8 @@
 //
 // The Gamepad API only works on a secure page: localhost, 127.0.0.1 or https.
 
+import { noteCabinetKeys } from './input'
+
 type Key = 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight'
 
 const params = new URLSearchParams(location.search)
@@ -225,6 +227,7 @@ for (const type of ['keydown', 'keyup'] as const) {
       const to = KEYBOARD_MODE[event.key]
       if (!to) return
       if (document.activeElement instanceof HTMLInputElement) return
+      if (type === 'keydown') noteCabinetKeys()
       event.preventDefault()
       event.stopImmediatePropagation()
       if (type === 'keydown' && event.repeat) return

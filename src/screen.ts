@@ -8,6 +8,7 @@ import { valuation, type Game } from './sim'
 import { caughtFor, drawMarket } from './market'
 import { drawUpright, lawSprite } from './sprites'
 import type { Entry } from './leaderboard'
+import { keycap, usingPad } from './input'
 
 const HUD = '"Chakra Petch", "Share Tech Mono", sans-serif'
 
@@ -408,6 +409,11 @@ function drawKeysHint(ctx: CanvasRenderingContext2D, x: number, y: number, size:
   ctx.strokeRect(left + 1, top + 1, w - 2, h - 2)
   fill(ctx, ALERT, left, top, 6, h)
   label(ctx, 'THE CONTROLS', x + size / 2, top + 26, 28, ALERT)
+  if (!usingPad()) {
+    drawKeyboardHint(ctx, left, top, w, time)
+    label(ctx, 'eat all the RAM \u00B7 avoid the resistance', x + size / 2, top + h - 20, 22, GLOW)
+    return
+  }
   // the box
   const bx = left + 40
   const by = top + 50
@@ -446,6 +452,24 @@ function drawKeysHint(ctx: CanvasRenderingContext2D, x: number, y: number, size:
   ball(ctx, ux, ry + (pressA ? 0 : 2), 20, '#2a5bff')
   label(ctx, 'MENU', ux, ry + 40, 18, '#8fb0ff')
   label(ctx, 'eat all the RAM \u00B7 avoid the resistance', x + size / 2, top + h - 20, 22, GLOW)
+}
+
+// The same panel for the keyboard: arrow keys (one lit in turn), ENTER, ESC.
+function drawKeyboardHint(ctx: CanvasRenderingContext2D, left: number, top: number, w: number, time: number): void {
+  const k = 42
+  const cx = left + 150
+  const cy = top + 110
+  const lit = Math.floor(time * 2.2) % 4
+  const keys: Array<[string, number, number]> = [['\u25B2', 0, -1], ['\u25C0', -1, 0], ['\u25BC', 0, 0], ['\u25B6', 1, 0]]
+  keys.forEach(([t, dx, dy], i) => keycap(ctx, cx + dx * (k + 6), cy + dy * (k + 6), t, k, i === lit ? 1 : 0.25))
+  label(ctx, 'MOVE', cx, cy + k / 2 + 22, 18, GLOW)
+  const press = Math.floor(time * 1.1) % 2 === 0
+  const ex = left + w - 230
+  keycap(ctx, ex, cy - 14, 'ENTER', k, press ? 1 : 0.3)
+  label(ctx, 'SELECT', ex, cy + 30, 18, GLOW)
+  const sx = left + w - 90
+  keycap(ctx, sx, cy - 14, 'ESC', k, press ? 0.3 : 1)
+  label(ctx, 'MENU', sx, cy + 30, 18, GLOW)
 }
 
 function ball(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string): void {
@@ -540,7 +564,7 @@ function drawLandscape(ctx: CanvasRenderingContext2D, game: Game, frame: Frame, 
   const px = bx + 760 + 28
   const lean = playing(game)
   drawMarket(ctx, game, px, 96, W - 24 - px, lean ? 196 : 776, frame.view.time, { big: false, lean, caught: false })
-  label(ctx, 'STICK MOVE \u00B7 RED SELECT \u00B7 BLUE MENU', bx + 380, 884, 15, 'rgba(150, 214, 255, 0.3)')
+  label(ctx, usingPad() ? 'STICK MOVE \u00B7 RED SELECT \u00B7 BLUE MENU' : 'ARROWS MOVE \u00B7 ENTER SELECT \u00B7 ESC MENU', bx + 380, 884, 15, 'rgba(150, 214, 255, 0.3)')
   drawLiveBoard(ctx, game, frame.view, 24, 96, bx - 24 - 28, 776)
   if (caught) drawCaughtPopup(ctx, game, frame, W, 890)
 }
