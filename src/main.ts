@@ -1152,7 +1152,22 @@ const CURSOR_ART = {
 }
 let cursorNow = ''
 
+// The mouse pointer hides itself when the mouse rests for a moment, and at
+// once when the stick or a button is used: on the cabinet nobody needs it.
+const CURSOR_IDLE_MS = 2500
+let pointerMovedAt = performance.now()
+window.addEventListener('pointermove', (event) => {
+  if (event.pointerType === 'mouse') pointerMovedAt = performance.now()
+})
+window.addEventListener('pointerdown', () => {
+  pointerMovedAt = performance.now()
+})
+window.addEventListener('keydown', () => {
+  pointerMovedAt = -Infinity
+})
+
 function cursorFor(): string {
+  if (performance.now() - pointerMovedAt > CURSOR_IDLE_MS) return 'none'
   if (flatNow() > 0.5) return hover ? 'pointer' : 'default'
   return hover ? CURSOR_ART.pointer : CURSOR_ART.arrow
 }
