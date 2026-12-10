@@ -23,12 +23,8 @@
       html, body { margin: 0; background: #000; }
       .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     </style>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,400;0,600;0,700;1,600&family=Orbitron:wght@700;900&family=Share+Tech+Mono&family=VT323&display=swap"
-      rel="stylesheet"
-    />
+    <!-- fonts ship with the game, so it also runs offline (the arcade cabinet) -->
+    <link rel="stylesheet" href="/fonts/fonts.css" />
   </head>
   <body>
     <canvas id="screen" aria-label="PAC RAM"></canvas>

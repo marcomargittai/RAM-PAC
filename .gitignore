@@ -9,3 +9,7 @@ carousel/out/*.mp4
 carousel/out/*.webm
 carousel/out/pac-ram-card-*
 vite.log
+
+# Windows cabinet build (tools/windows/build.sh)
+release/
+tools/windows/game/
