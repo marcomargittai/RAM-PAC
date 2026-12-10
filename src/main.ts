@@ -462,9 +462,11 @@ function startEnding(): void {
 // win goes straight back into a new run. The run is still kept on the board.
 function finishEnding(): void {
   document.title = TITLE
-  keep({ name: 'INFINITE LABS', score: game.score, level: endedByLoss ? game.levelIndex : LEVELS.length, escaped: !endedByLoss, at: Date.now() })
+  // the run goes on the board under a name the player picks
+  const level = endedByLoss ? game.levelIndex : LEVELS.length
+  const escaped = !endedByLoss
   endedByLoss = false
-  runAgain()
+  openEntry(escaped, level)
 }
 
 // Out of lives, the player can still watch the ending: the company is rebuilt
@@ -636,7 +638,10 @@ function press(id: HitId): void {
   else if (id === 'board') openBoard()
   else if (id === 'action') pressStart()
   else if (id === 'skip') skipAhead()
-  else if (id === 'save') saveEntry(false)
+  else if (id === 'save') {
+    if (stage.kind === 'game' && game.mode === 'lose') openEntry(false, game.levelIndex)
+    else saveEntry(false)
+  }
   else if (id === 'finale') endAfterLoss()
   else if (id === 'again') {
     if (stage.kind === 'board') leaveBoard()
@@ -683,7 +688,7 @@ function showToast(text: string, seconds = 4): void {
 // random never does anything. A highlight whose button went away is dropped.
 // Something is always highlighted: the option most players want, so a single
 // press of SELECT goes on. The stick moves the highlight from there.
-const DEFAULT_FOCUS: HitId[] = ['resume', 'finale', 'action', 'yes', 'save', 'again', 'skip']
+const DEFAULT_FOCUS: HitId[] = ['resume', 'save', 'finale', 'action', 'yes', 'save', 'again', 'skip']
 let focusScreen = ''
 function autoFocus(): void {
   // a new screen starts from its own best option, not the last one picked

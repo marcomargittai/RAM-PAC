@@ -4,7 +4,7 @@
 import { LAWS, LEVELS } from './levels'
 import { ALERT, GLOW, ICE, VOID, theme, type Theme } from './palette'
 import { playerSpot, BOARD_PX, DISPLAY, MONO, brackets, clamp, fill, hideActors, label, panel, render, setTextBoost, tag, warning } from './render'
-import type { Game } from './sim'
+import { valuation, type Game } from './sim'
 import { caughtFor, drawMarket } from './market'
 import { drawUpright, lawSprite } from './sprites'
 import type { Entry } from './leaderboard'
@@ -478,7 +478,7 @@ function drawCard(ctx: CanvasRenderingContext2D, frame: Frame, card: Card, th: T
   const buttons: Array<[HitId, string, string]> = pause
     ? [['action', 'RESUME', ICE], ['board', 'LEADERBOARD', GLOW], ['menu', 'MAIN MENU', GLOW]]
     : card.mode === 'lose'
-      ? [['finale', 'SEE THE ENDING', ICE], ['menu', 'MAIN MENU', tone]]
+      ? [['save', 'SAVE MY SCORE', ICE], ['finale', 'SEE THE ENDING', ICE], ['menu', 'MAIN MENU', tone]]
       : [['action', card.action.toUpperCase(), tone]]
   const bh = 52
   const gap = 12
@@ -541,7 +541,68 @@ function drawLandscape(ctx: CanvasRenderingContext2D, game: Game, frame: Frame, 
   const lean = playing(game)
   drawMarket(ctx, game, px, 96, W - 24 - px, lean ? 196 : 776, frame.view.time, { big: false, lean, caught: false })
   label(ctx, 'STICK MOVE \u00B7 RED SELECT \u00B7 BLUE MENU', bx + 380, 884, 15, 'rgba(150, 214, 255, 0.3)')
+  drawLiveBoard(ctx, game, frame.view, 24, 96, bx - 24 - 28, 776)
   if (caught) drawCaughtPopup(ctx, game, frame, W, 890)
+}
+
+// Left of the board: this week's high scores on this machine, with the run
+// being played slotted in live, so players watch themselves climb.
+let liveRank = -1
+let rankChangedAt = -10
+function drawLiveBoard(ctx: CanvasRenderingContext2D, game: Game, view: View, x: number, y: number, w: number, h: number): void {
+  if (game.mode === 'title') return
+  const pad = 18
+  ctx.fillStyle = 'rgba(1, 4, 11, 0.55)'
+  ctx.fillRect(x, y, w, h)
+  ctx.strokeStyle = 'rgba(150, 214, 255, 0.18)'
+  ctx.lineWidth = 1
+  ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1)
+  brackets(ctx, GLOW, x, y, w, h, 14, 1)
+  label(ctx, 'HIGH SCORES', x + pad, y + 26, 26, ICE, 'left')
+  label(ctx, 'THIS WEEK \u00B7 LIVE', x + w - pad, y + 28, 15, ALERT, 'right')
+  fill(ctx, 'rgba(150, 214, 255, 0.25)', x + pad, y + 48, w - pad * 2, 1)
+
+  // where the current run sits right now
+  const records = view.records
+  const rank = records.filter((r) => r.score > game.score).length
+  if (rank !== liveRank) {
+    if (liveRank >= 0 && rank < liveRank) rankChangedAt = view.time
+    liveRank = rank
+  }
+  type Row = { name: string; score: number; at: number; live: boolean }
+  const rows: Row[] = records.map((r) => ({ name: r.name || '???', score: r.score, at: r.level, live: false }))
+  rows.splice(rank, 0, { name: 'YOU', score: game.score, at: game.levelIndex, live: true })
+
+  const rowH = 46
+  const top = y + 82
+  const fit = Math.floor((h - 100) / rowH)
+  // keep the live row in view: the top of the list, then the rows around you
+  let shown: Array<[number, Row] | null> = rows.slice(0, fit).map((r, i) => [i, r])
+  if (rank >= fit) {
+    const lead = Math.max(3, fit - 6)
+    const from = Math.min(rank - 2, rows.length - (fit - lead - 1))
+    shown = [...rows.slice(0, lead).map((r, i): [number, Row] => [i, r]), null, ...rows.slice(from, from + fit - lead - 1).map((r, i): [number, Row] => [from + i, r])]
+  }
+  const flash = Math.max(0, 1 - (view.time - rankChangedAt) / 0.8)
+  shown.forEach((item, i) => {
+    const ry = top + i * rowH
+    if (!item) {
+      label(ctx, '\u00B7 \u00B7 \u00B7', x + w / 2, ry, 20, GLOW)
+      return
+    }
+    const [place, r] = item
+    if (r.live) {
+      ctx.fillStyle = `rgba(255, 45, 111, ${0.16 + 0.3 * flash})`
+      ctx.fillRect(x + 8, ry - rowH / 2 + 3, w - 16, rowH - 6)
+      fill(ctx, ALERT, x + 8, ry - rowH / 2 + 3, 4, rowH - 6)
+    }
+    const tone = r.live ? ICE : place < 3 ? ICE : GLOW
+    label(ctx, String(place + 1).padStart(2, '0'), x + pad + 4, ry, 24, r.live ? ALERT : tone, 'left')
+    label(ctx, r.live ? 'YOU \u25B8' : r.name, x + pad + 52, ry, 24, r.live ? ALERT : tone, 'left')
+    label(ctx, valuation(r.score), x + w - pad, ry, 24, tone, 'right')
+  })
+  if (!records.length) label(ctx, 'be the first on the board', x + w / 2, top + rowH * 1.6, 18, GLOW)
+  if (flash > 0 && rank === 0 && records.length) label(ctx, 'NEW #1', x + w / 2, y + h - 22, 20, ALERT)
 }
 
 // Caught: everything dims, and the part of the resistance that got you takes
@@ -597,8 +658,8 @@ function drawCaughtPopup(ctx: CanvasRenderingContext2D, game: Game, frame: Frame
   const lives = Math.max(0, game.lives - 1)
   const status = lose ? 'NO LIVES LEFT' : `${lives} ${lives === 1 ? 'LIFE' : 'LIVES'} LEFT THIS ERA`
   label(ctx, status, tx, ly + 18, 22, GLOW, 'left')
-  for (let i = 0; i < 3; i++) {
-    ctx.globalAlpha = i < (lose ? 0 : lives) ? 1 : 0.2
+  for (let i = 0; i < 3 && !lose; i++) {
+    ctx.globalAlpha = i < lives ? 1 : 0.2
     ctx.fillStyle = '#7ff3e6'
     ctx.beginPath()
     ctx.arc(tx + 14 + i * 36, ly + 58, 12, 0.25 * Math.PI, 1.75 * Math.PI)
@@ -611,6 +672,7 @@ function drawCaughtPopup(ctx: CanvasRenderingContext2D, game: Game, frame: Frame
   const by = y + h - 44 - bh
   if (lose) {
     const bw = (tw - 14) / 2
+    button(ctx, frame, 'save', 'SAVE MY SCORE \u25B8', tx, by - bh - 14, tw, bh, ICE, 20)
     button(ctx, frame, 'finale', 'SEE THE ENDING', tx, by, bw, bh, ICE, 18)
     button(ctx, frame, 'menu', 'MAIN MENU', tx + bw + 14, by, bw, bh, ALERT, 18)
   } else {
